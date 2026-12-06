@@ -48,7 +48,7 @@ section li{margin:6px 0}
 
 <main>
   <h1>About</h1>
-  <p class="lead">An evidence-grounded assistant for tree planting in Thatta, Sindh. It answers only from a small set of documents, shows the page behind every claim, and says so when the documents do not answer the question.</p>
+  <p class="lead">An evidence-grounded assistant for tree planting in Thatta, Sindh. It answers only from a small set of documents, shows the page behind every claim, and says so when the documents do not answer the question. A separate quick check compares a point on the map with reference tree requirements.</p>
 
   <section>
     <h2>How an answer is made</h2>
@@ -62,12 +62,24 @@ section li{margin:6px 0}
   </section>
 
   <section>
+    <h2>The quick tree check for a point on the map</h2>
+    <p>When you press "Ask about this location" on the map, the assistant page opens with your question and a quick check. A program makes this check. The language model is not used and the documents are not searched for it.</p>
+    <ol>
+      <li><b>Site numbers.</b> Average temperature and yearly rain (NASA POWER) and topsoil pH (SoilGrids) for the point.</li>
+      <li><b>What you tell us.</b> Whether the trees will get water other than rain, and how salty the soil is. Soil salinity cannot be measured from the map data, so you choose it. If you do not know, it is not checked.</li>
+      <li><b>Comparison.</b> Each tree is compared with its reference ranges from the FAO EcoCrop database: good (inside the best range), borderline (inside the range the tree can tolerate) or outside range.</li>
+      <li><b>Documents beside it.</b> For each tree, the guideline's Sindh zone listing and Annex 3 salinity level are shown with page numbers. They are not part of the comparison. Where the two sources disagree, for example on salinity, both are shown.</li>
+    </ol>
+    <p class="note">Mangrove trees are listed separately because they grow only in tidal areas, and the map numbers cannot show whether a point is tidal. Trees with no EcoCrop record are listed as not checked. The quick check is not saved in your chat history.</p>
+  </section>
+
+  <section>
     <h2>The pages of this app</h2>
     <div class="grid">
-      <div class="mini"><b>AI Assistant</b>Questions and answers with source chips. Each answer is labelled Evidence-backed, Partial evidence or Evidence unavailable.</div>
-      <div class="mini"><b>Map Explorer</b>Click a point inside the district boundary to see estimated climate and topsoil. These values are not sent to the assistant.</div>
+      <div class="mini"><b>AI Assistant</b>Questions and answers with source chips. Each answer is labelled Evidence-backed, Partial evidence or Evidence unavailable. It also shows the quick tree check for a point from the map.</div>
+      <div class="mini"><b>Map Explorer</b>Click a point inside the district boundary to see estimated climate and topsoil. Its button opens the assistant with the quick tree check for that point.</div>
       <div class="mini"><b>Tree Species</b>Profiles copied straight from the document tables with their page numbers. No language model is involved, and missing facts are shown as missing.</div>
-      <div class="mini"><b>Knowledge Sources</b>The three documents behind the answers and what they do and do not say.</div>
+      <div class="mini"><b>Knowledge Sources</b>The three documents behind the answers, the reference database behind the quick check, and what they do and do not say.</div>
     </div>
   </section>
 
@@ -77,10 +89,12 @@ section li{margin:6px 0}
       <li>Check the cited page before you plant. This is not professional forestry or soil advice.</li>
       <li>A list in an answer can be incomplete when it is drawn from a long table. Open the cited page to see the full table.</li>
       <li>Map values are gridded estimates, not field measurements. Climate comes from a coarse grid (about 50 km) and soil from a 250 m map. Where the exact soil pixel has no data, the nearest valid pixel within about 300 m is used and the distance is shown.</li>
-      <li>Soil salinity (EC) is not available from the map data. Ask the assistant about salinity: it answers only from the documents.</li>
+      <li>Soil salinity (EC) is not available from the map data. In the quick tree check you can say how salty the soil is, but that is your own input, not a measurement. Ask the assistant about salinity to get an answer from the documents.</li>
+      <li>The tree ranges in the quick check are global reference ranges, not measured in Thatta. Rainfall ranges describe growth on rain alone, and how the temperature range is defined is not confirmed, so the temperature check is approximate. Trees that fit equally well can be listed in any order within the same group.</li>
+      <li>The quick tree check is a screening from reference data. It has not been reviewed by a forestry or agriculture expert, and it is not a planting recommendation.</li>
       <li>The national guideline is not specific to Thatta, and it does not say which zone Thatta belongs to. Annex 3 salinity levels (Low, Medium, High) have no numeric definition, and a Low level does not mean a species is unsuitable.</li>
       <li>The district boundary is the Thatta polygon from geoBoundaries (ADM2). District boundaries have changed over time, so check that it matches the area you need.</li>
-      <li>Retrieval and answers were tuned on a 45-question development set whose questions were written while looking at the system's output. On a separate 20-question held-out set, 16 passed the pre-written checks. The misses were two incomplete list answers, one question refused although the documents partly answer it, and one case where the checker, not the assistant, was wrong. Twenty questions are too few for a precise accuracy figure.</li>
+      <li>Retrieval and answers were tuned on a 45-question development set whose questions were written while looking at the system's output. On a separate 20-question held-out set, 16 passed the pre-written checks. The misses were two incomplete list answers, one question refused although the documents partly answer it, and one case where the checker, not the assistant, was wrong. Twenty questions are too few for a precise accuracy figure. The quick tree check was not part of this evaluation.</li>
     </ul>
   </section>
 
@@ -88,6 +102,7 @@ section li{margin:6px 0}
     <h2>Built with and data credits</h2>
     <p>Jina embeddings and re-ranker, Qdrant vector search, a Groq-hosted language model, FastAPI, Supabase (login and chat history) and Leaflet.</p>
     <p>Map data: NASA POWER (climate averages), ISRIC SoilGrids (topsoil), geoBoundaries (district boundary) and OpenStreetMap contributors (base map).</p>
+    <p>Tree requirement ranges: &copy; FAO, EcoCrop database (accessed December 2026), taken from a copy in the OpenCLIM/ecocrop repository. Used for non-commercial purposes, with FAO acknowledged as the source. This app is not endorsed by FAO.</p>
   </section>
 </main>
 

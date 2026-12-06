@@ -1,0 +1,751 @@
+{
+  "_meta": {
+    "source": "FAO EcoCrop (Crop Ecological Requirements database), FAO ECOCROP portal",
+    "citation": "© FAO, EcoCrop database, FAO ECOCROP portal (fao.org/geospatial/data-and-tools/data-portals/ecocrop), accessed 4 December 2026",
+    "license_note": "Reused under the FAO website Terms and Conditions: non-commercial use with acknowledgement of FAO as source. Do not imply FAO endorsement. Do not use the FAO logo. Commercial use needs permission from copyright@fao.org.",
+    "retrieved": "2026-12-04",
+    "transcribed_by": "project owner, from portal screenshots. Spot-check numbers against the portal before quoting them.",
+    "range_format": "[min, max]. optimal = best range, absolute = outer limit the species can tolerate.",
+    "salinity_classes": {
+      "low": "< 4 dS/m",
+      "medium": "4 to 10 dS/m",
+      "high": "> 10 dS/m"
+    },
+    "label_for_ui": "Reference database (FAO EcoCrop). Not document evidence. Global ranges, not Thatta-specific.",
+    "caveats": [
+      "Rainfall ranges describe rain-fed growth. Irrigated planting can succeed below the rainfall minimum.",
+      "Temperature meaning (growing-period mean vs annual mean) is NOT confirmed. Treat comparison with an annual mean as approximate.",
+      "Drainage is stored for display only. No live source provides drainage.",
+      "EcoCrop salinity classes (dS/m) are a different scale from the Low/Medium/High of Annex 3 in the guideline. Never convert one into the other.",
+      "Other EcoCrop fields (soil depth, texture, fertility, latitude, altitude, light, photoperiod) are not stored.",
+      "document_name links an EcoCrop name to the scientific name used in the guideline (species.json) when they differ."
+    ]
+  },
+  "not_in_ecocrop": [
+    {
+      "species": "Salvadora oleoides",
+      "note": "Searched on the portal, not found."
+    },
+    {
+      "species": "Tecomella undulata",
+      "note": "Searched on the portal, not found."
+    }
+  ],
+  "species": {
+    "Prosopis cineraria": {
+      "ecocrop_name": "Prosopis cineraria",
+      "ecocrop_code": 8947,
+      "temperature_c": {
+        "optimal": [
+          28,
+          45
+        ],
+        "absolute": [
+          6,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          400,
+          800
+        ],
+        "absolute": [
+          100,
+          900
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8.5
+        ],
+        "absolute": [
+          5.5,
+          9.8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "wind",
+        "drought"
+      ],
+      "notes": "Where rainfall is below 250 mm it is confined to streams. Drought hardy, withstands hot dry winds."
+    },
+    "Salvadora persica": {
+      "ecocrop_name": "Salvadora persica",
+      "temperature_c": {
+        "optimal": [
+          15,
+          30
+        ],
+        "absolute": [
+          12,
+          42
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          700
+        ],
+        "absolute": [
+          200,
+          1500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          7,
+          8
+        ],
+        "absolute": [
+          6.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding",
+        "coastal salt spray"
+      ],
+      "notes": ""
+    },
+    "Tamarix aphylla": {
+      "ecocrop_name": "Tamarix aphylla",
+      "temperature_c": {
+        "optimal": [
+          27,
+          40
+        ],
+        "absolute": [
+          8,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          400
+        ],
+        "absolute": [
+          200,
+          500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          7.5
+        ],
+        "absolute": [
+          6,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well",
+          "excessive"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "notes": ""
+    },
+    "Dalbergia sissoo": {
+      "ecocrop_name": "Dalbergia sissoo",
+      "temperature_c": {
+        "optimal": [
+          26,
+          40
+        ],
+        "absolute": [
+          5,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          500,
+          2000
+        ],
+        "absolute": [
+          300,
+          4500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7.5
+        ],
+        "absolute": [
+          4.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "abiotic_susceptibility": [
+        "fire",
+        "grazing/browsing"
+      ],
+      "notes": ""
+    },
+    "Conocarpus erectus": {
+      "ecocrop_name": "Conocarpus erectus",
+      "temperature_c": {
+        "optimal": [
+          20,
+          30
+        ],
+        "absolute": [
+          10,
+          38
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          2500
+        ],
+        "absolute": [
+          1000,
+          3000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding"
+      ],
+      "notes": "Salinity text was garbled in the screenshot: verify on the portal. The guideline lists both Conocarpus erectus and Conocarpus lancifolius in its Sindh zone tables (PDF pages 46 to 48). This EcoCrop record is C. erectus only. C. lancifolius has its own entry."
+    },
+    "Azadirachta indica": {
+      "ecocrop_name": "Azadirachta indica",
+      "temperature_c": {
+        "optimal": [
+          26,
+          40
+        ],
+        "absolute": [
+          14,
+          46
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          450,
+          1200
+        ],
+        "absolute": [
+          200,
+          2000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_susceptibility": [
+        "fire"
+      ],
+      "notes": ""
+    },
+    "Acacia senegal": {
+      "ecocrop_name": "Acacia senegal",
+      "temperature_c": {
+        "optimal": [
+          24,
+          32
+        ],
+        "absolute": [
+          14,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          800
+        ],
+        "absolute": [
+          200,
+          2300
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well",
+          "excessive"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": "Salinity tolerance is low even at the absolute limit. The guideline (Table 2, PDF p.14) lists Acacia senegal as a synonym of Senegalia senegal.",
+      "document_name": "Senegalia senegal"
+    },
+    "Faidherbia albida": {
+      "ecocrop_name": "Faidherbia albida",
+      "temperature_c": {
+        "optimal": [
+          18,
+          30
+        ],
+        "absolute": [
+          12,
+          null
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          400,
+          1000
+        ],
+        "absolute": [
+          250,
+          1200
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "data_issue": "The portal shows 13 as the absolute max temperature (re-checked by the project owner), which is below the optimal max (30). Likely a source error. Stored as null and NOT used for matching.",
+      "notes": ""
+    },
+    "Ziziphus mauritiana": {
+      "ecocrop_name": "Ziziphus mauritiana",
+      "temperature_c": {
+        "optimal": [
+          25,
+          42
+        ],
+        "absolute": [
+          7,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          1500
+        ],
+        "absolute": [
+          130,
+          4000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7.5
+        ],
+        "absolute": [
+          5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "abiotic_susceptibility": [
+        "humidity"
+      ],
+      "notes": ""
+    },
+    "Albizia lebbeck": {
+      "ecocrop_name": "Albizia lebbeck",
+      "temperature_c": {
+        "optimal": [
+          26,
+          36
+        ],
+        "absolute": [
+          12,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          600,
+          2000
+        ],
+        "absolute": [
+          500,
+          2500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6,
+          7
+        ],
+        "absolute": [
+          5.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Eucalyptus camaldulensis": {
+      "ecocrop_name": "Eucalyptus camaldulensis",
+      "temperature_c": {
+        "optimal": [
+          12,
+          28
+        ],
+        "absolute": [
+          7,
+          40
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          600,
+          1000
+        ],
+        "absolute": [
+          250,
+          2500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought",
+        "flooding"
+      ],
+      "notes": ""
+    },
+    "Thespesia populnea": {
+      "ecocrop_name": "Thespesia populnea",
+      "temperature_c": {
+        "optimal": [
+          20,
+          30
+        ],
+        "absolute": [
+          10,
+          35
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1000,
+          3000
+        ],
+        "absolute": [
+          800,
+          5000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8
+        ],
+        "absolute": [
+          6,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding",
+        "coastal salt spray"
+      ],
+      "notes": ""
+    },
+    "Conocarpus lancifolius": {
+      "ecocrop_name": "Conocarpus lancifolius",
+      "temperature_c": {
+        "optimal": [
+          22,
+          38
+        ],
+        "absolute": [
+          15,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          350,
+          500
+        ],
+        "absolute": [
+          250,
+          600
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          7.5
+        ],
+        "absolute": [
+          6,
+          9.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": "The latitude row on the portal looks inconsistent and is not used. Transcribed from a screenshot: verify on the portal."
+    },
+    "Acacia nilotica": {
+      "ecocrop_name": "Acacia nilotica",
+      "document_name": "Vachellia nilotica",
+      "temperature_c": {
+        "optimal": [
+          19,
+          34
+        ],
+        "absolute": [
+          10,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          400,
+          1200
+        ],
+        "absolute": [
+          200,
+          2300
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8
+        ],
+        "absolute": [
+          5,
+          9
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "fire",
+        "drought"
+      ],
+      "notes": "EcoCrop warns it can become a weed when introduced. EcoCrop gives the absolute salinity limit as medium (4 to 10 dS/m), while guideline Annex 3 lists Vachellia nilotica as High: the sources differ and the scales are not the same. The guideline (Table 2, PDF p.14) lists Acacia nilotica as a synonym of Vachellia nilotica."
+    }
+  }
+}

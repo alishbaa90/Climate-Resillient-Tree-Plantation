@@ -1,0 +1,1892 @@
+{
+  "_meta": {
+    "source": "FAO EcoCrop database, CSV copy (EcoCrop_DB.csv) from the OpenCLIM/ecocrop repository",
+    "citation": "© FAO, EcoCrop database, FAO ECOCROP portal (fao.org/geospatial/data-and-tools/data-portals/ecocrop), accessed 4 December 2026",
+    "license_note": "Reused under the FAO website Terms and Conditions: non-commercial use with acknowledgement of FAO as source. Do not imply FAO endorsement. Do not use the FAO logo. Commercial use needs permission from copyright@fao.org.",
+    "retrieved": "2026-12-04",
+    "range_format": "[min, max]. optimal = best range, absolute = outer limit the species can tolerate.",
+    "salinity_classes": {
+      "low": "< 4 dS/m",
+      "medium": "4 to 10 dS/m",
+      "high": "> 10 dS/m"
+    },
+    "label_for_ui": "Reference database (FAO EcoCrop). Not document evidence. Global ranges, not Thatta-specific.",
+    "caveats": [
+      "Rainfall ranges describe rain-fed growth. Irrigated planting can succeed below the rainfall minimum.",
+      "Temperature meaning (growing-period mean vs annual mean) is NOT confirmed. Treat comparison with an annual mean as approximate.",
+      "Drainage is stored for display only. No live source provides drainage.",
+      "EcoCrop salinity classes (dS/m) are a different scale from the Low/Medium/High of Annex 3 in the guideline. Never convert one into the other.",
+      "Other EcoCrop fields (soil depth, texture, fertility, latitude, altitude, light, photoperiod) are not stored.",
+      "document_name links an EcoCrop name to the scientific name used in the guideline (species.json) when they differ.",
+      "Ranges come from a CSV copy of the database (OpenCLIM/ecocrop repository), which may be older than the current GAEZ portal. Check the species you rely on against the portal."
+    ],
+    "built_by": "build_traits.py",
+    "built_on": "2026-12-06"
+  },
+  "not_in_ecocrop": [
+    {
+      "species": "Commiphora wightii",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Cordia dichotoma",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Cordia myxa",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Ficus religiosa",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Salix tetrasperma",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Salvadora oleoides",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Senegalia modesta",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Tamarix dioica",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Tecomella undulata",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    },
+    {
+      "species": "Vachellia jacquemontii",
+      "note": "No EcoCrop record found by scientific name, guideline Table 2 synonym or EcoCrop synonym list."
+    }
+  ],
+  "species": {
+    "Acacia nilotica": {
+      "ecocrop_name": "Acacia nilotica",
+      "ecocrop_code": 2667,
+      "document_name": "Vachellia nilotica",
+      "match_basis": "guideline Table 2 synonym (Acacia nilotica)",
+      "temperature_c": {
+        "optimal": [
+          19,
+          34
+        ],
+        "absolute": [
+          10,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          400,
+          1200
+        ],
+        "absolute": [
+          200,
+          2300
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8
+        ],
+        "absolute": [
+          5,
+          9
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "fire",
+        "drought"
+      ],
+      "notes": "EcoCrop warns it can become a weed when introduced. EcoCrop gives the absolute salinity limit as medium (4 to 10 dS/m), while guideline Annex 3 lists Vachellia nilotica as High: the sources differ and the scales are not the same. The guideline (Table 2, PDF p.14) lists Acacia nilotica as a synonym of Vachellia nilotica."
+    },
+    "Acacia senegal": {
+      "ecocrop_name": "Acacia senegal",
+      "ecocrop_code": 2697,
+      "document_name": "Senegalia senegal",
+      "match_basis": "guideline Table 2 synonym (Acacia Senegal)",
+      "temperature_c": {
+        "optimal": [
+          24,
+          32
+        ],
+        "absolute": [
+          14,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          800
+        ],
+        "absolute": [
+          200,
+          2300
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well",
+          "excessive"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": "Salinity tolerance is low even at the absolute limit. The guideline (Table 2, PDF p.14) lists Acacia senegal as a synonym of Senegalia senegal."
+    },
+    "Acacia tortilis": {
+      "ecocrop_name": "Acacia tortilis",
+      "ecocrop_code": 2712,
+      "document_name": "Vachellia tortilis",
+      "match_basis": "alias approved in species_aliases.json (Acacia tortilis)",
+      "temperature_c": {
+        "optimal": [
+          28,
+          45
+        ],
+        "absolute": [
+          10,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          800
+        ],
+        "absolute": [
+          100,
+          1000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          7.5
+        ],
+        "absolute": [
+          6,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "grazing/browsing"
+      ],
+      "notes": "EcoCrop introduction risk: can become a weed."
+    },
+    "Aegiceras corniculatum": {
+      "ecocrop_name": "Aegiceras corniculatum",
+      "ecocrop_code": 2830,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          18,
+          26
+        ],
+        "absolute": [
+          7,
+          35
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1000,
+          2000
+        ],
+        "absolute": [
+          800,
+          4000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.8,
+          7.2
+        ],
+        "absolute": [
+          6.5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly"
+        ],
+        "absolute": [
+          "poorly"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding"
+      ],
+      "notes": "Listed in the guideline only under zone 5 (mangrove species). Climate and soil numbers cannot show whether a point is a tidal site.",
+      "habitat": "coastal_mangrove"
+    },
+    "Albizia lebbeck": {
+      "ecocrop_name": "Albizia lebbeck",
+      "ecocrop_code": 349,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          26,
+          36
+        ],
+        "absolute": [
+          12,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          600,
+          2000
+        ],
+        "absolute": [
+          500,
+          2500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6,
+          7
+        ],
+        "absolute": [
+          5.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Albizia procera": {
+      "ecocrop_name": "Albizia procera",
+      "ecocrop_code": 350,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          33
+        ],
+        "absolute": [
+          10,
+          45
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          2500
+        ],
+        "absolute": [
+          780,
+          5100
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          6.5
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": "EcoCrop introduction risk: can become a weed."
+    },
+    "Avicennia marina": {
+      "ecocrop_name": "Avicennia marina",
+      "ecocrop_code": 3576,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          34
+        ],
+        "absolute": [
+          8,
+          39
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          2500
+        ],
+        "absolute": [
+          1000,
+          4000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          7
+        ],
+        "absolute": [
+          6,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding",
+        "coastal salt spray"
+      ],
+      "notes": "Listed in the guideline only under zone 5 (mangrove species). Climate and soil numbers cannot show whether a point is a tidal site.",
+      "habitat": "coastal_mangrove"
+    },
+    "Azadirachta indica": {
+      "ecocrop_name": "Azadirachta indica",
+      "ecocrop_code": 3581,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          26,
+          40
+        ],
+        "absolute": [
+          14,
+          46
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          450,
+          1200
+        ],
+        "absolute": [
+          200,
+          2000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_susceptibility": [
+        "fire"
+      ],
+      "notes": ""
+    },
+    "Bombax ceiba": {
+      "ecocrop_name": "Bombax ceiba",
+      "ecocrop_code": 3756,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          28,
+          42
+        ],
+        "absolute": [
+          5,
+          49
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          750,
+          4000
+        ],
+        "absolute": [
+          500,
+          5000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          6.5
+        ],
+        "absolute": [
+          4.9,
+          7.2
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "fire",
+        "drought"
+      ],
+      "notes": ""
+    },
+    "Cassia fistula": {
+      "ecocrop_name": "Cassia fistula",
+      "ecocrop_code": 635,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          18,
+          30
+        ],
+        "absolute": [
+          4,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1000,
+          2000
+        ],
+        "absolute": [
+          500,
+          3500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6,
+          7
+        ],
+        "absolute": [
+          5.5,
+          7.8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Casuarina equisetifolia": {
+      "ecocrop_name": "Casuarina equisetifolia",
+      "ecocrop_code": 646,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          35
+        ],
+        "absolute": [
+          10,
+          40
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          700,
+          3500
+        ],
+        "absolute": [
+          200,
+          5000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          6.5
+        ],
+        "absolute": [
+          4,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "coastal salt spray"
+      ],
+      "notes": "EcoCrop introduction risk: can become a weed."
+    },
+    "Ceriops tagal": {
+      "ecocrop_name": "Ceriops tagal",
+      "ecocrop_code": 4435,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          30
+        ],
+        "absolute": [
+          10,
+          38
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          3000
+        ],
+        "absolute": [
+          1000,
+          4000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.8,
+          7.2
+        ],
+        "absolute": [
+          6.5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding"
+      ],
+      "notes": "Listed in the guideline only under zone 5 (mangrove species). Climate and soil numbers cannot show whether a point is a tidal site.",
+      "habitat": "coastal_mangrove"
+    },
+    "Conocarpus erectus": {
+      "ecocrop_name": "Conocarpus erectus",
+      "ecocrop_code": 4816,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          30
+        ],
+        "absolute": [
+          10,
+          38
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          2500
+        ],
+        "absolute": [
+          1000,
+          3000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding"
+      ],
+      "notes": ""
+    },
+    "Conocarpus lancifolius": {
+      "ecocrop_name": "Conocarpus lancifolius",
+      "ecocrop_code": 4817,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          22,
+          38
+        ],
+        "absolute": [
+          15,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          350,
+          500
+        ],
+        "absolute": [
+          250,
+          600
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          7.5
+        ],
+        "absolute": [
+          6,
+          9.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Dalbergia sissoo": {
+      "ecocrop_name": "Dalbergia sissoo",
+      "ecocrop_code": 5192,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          26,
+          40
+        ],
+        "absolute": [
+          5,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          500,
+          2000
+        ],
+        "absolute": [
+          300,
+          4500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7.5
+        ],
+        "absolute": [
+          4.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "abiotic_susceptibility": [
+        "fire",
+        "grazing/browsing"
+      ],
+      "notes": ""
+    },
+    "Eucalyptus camaldulensis": {
+      "ecocrop_name": "Eucalyptus camaldulensis",
+      "ecocrop_code": 1017,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          12,
+          28
+        ],
+        "absolute": [
+          7,
+          40
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          600,
+          1000
+        ],
+        "absolute": [
+          250,
+          2500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought",
+        "flooding"
+      ],
+      "notes": ""
+    },
+    "Eucalyptus citriodora": {
+      "ecocrop_name": "Eucalyptus citriodora",
+      "ecocrop_code": 5842,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          22,
+          32
+        ],
+        "absolute": [
+          12,
+          40
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          800,
+          1500
+        ],
+        "absolute": [
+          600,
+          2500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          6.5
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well",
+          "excessive"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "wind",
+        "drought",
+        "coastal salt spray"
+      ],
+      "notes": ""
+    },
+    "Eucalyptus microtheca": {
+      "ecocrop_name": "Eucalyptus microtheca",
+      "ecocrop_code": 5888,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          24,
+          39
+        ],
+        "absolute": [
+          5,
+          45
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          250,
+          1000
+        ],
+        "absolute": [
+          150,
+          1200
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8
+        ],
+        "absolute": [
+          6,
+          9
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding"
+      ],
+      "abiotic_susceptibility": [
+        "fire"
+      ],
+      "notes": ""
+    },
+    "Eucalyptus tereticornis": {
+      "ecocrop_name": "Eucalyptus tereticornis",
+      "ecocrop_code": 1026,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          18,
+          38
+        ],
+        "absolute": [
+          4,
+          42
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          800,
+          1500
+        ],
+        "absolute": [
+          400,
+          3500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6,
+          7
+        ],
+        "absolute": [
+          5.5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "wind",
+        "drought"
+      ],
+      "notes": ""
+    },
+    "Faidherbia albida": {
+      "ecocrop_name": "Faidherbia albida",
+      "ecocrop_code": 6082,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          18,
+          30
+        ],
+        "absolute": [
+          12,
+          null
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          400,
+          1000
+        ],
+        "absolute": [
+          250,
+          1200
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "notes": "",
+      "data_issue": "temperature: absolute max (13) is below optimal max (30) in the source, so the absolute max is not used."
+    },
+    "Ficus benghalensis": {
+      "ecocrop_name": "Ficus benghalensis",
+      "ecocrop_code": 6123,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          26,
+          36
+        ],
+        "absolute": [
+          9,
+          40
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1000,
+          2500
+        ],
+        "absolute": [
+          500,
+          4000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "notes": "EcoCrop introduction risk: can become a weed."
+    },
+    "Mangifera indica": {
+      "ecocrop_name": "Mangifera indica",
+      "ecocrop_code": 1416,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          24,
+          30
+        ],
+        "absolute": [
+          8,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          600,
+          1500
+        ],
+        "absolute": [
+          300,
+          2600
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7.5
+        ],
+        "absolute": [
+          4.3,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Moringa oleifera": {
+      "ecocrop_name": "Moringa oleifera",
+      "ecocrop_code": 2348,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          35
+        ],
+        "absolute": [
+          7,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          700,
+          2200
+        ],
+        "absolute": [
+          400,
+          2600
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Phoenix dactylifera": {
+      "ecocrop_name": "Phoenix dactylifera",
+      "ecocrop_code": 1673,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          26,
+          45
+        ],
+        "absolute": [
+          10,
+          52
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          200,
+          300
+        ],
+        "absolute": [
+          100,
+          400
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8
+        ],
+        "absolute": [
+          6,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Pongamia pinnata": {
+      "ecocrop_name": "Pongamia pinnata",
+      "ecocrop_code": 1781,
+      "document_name": "Millettia pinnata",
+      "match_basis": "alias approved in species_aliases.json (Pongamia pinnata)",
+      "temperature_c": {
+        "optimal": [
+          16,
+          40
+        ],
+        "absolute": [
+          10,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          500,
+          2000
+        ],
+        "absolute": [
+          400,
+          2500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8.5
+        ],
+        "absolute": [
+          6,
+          9
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "notes": ""
+    },
+    "Populus euphratica": {
+      "ecocrop_name": "Populus euphratica",
+      "ecocrop_code": 8866,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          40
+        ],
+        "absolute": [
+          10,
+          52
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          200,
+          300
+        ],
+        "absolute": [
+          75,
+          400
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          9.9
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "notes": ""
+    },
+    "Prosopis cineraria": {
+      "ecocrop_name": "Prosopis cineraria",
+      "ecocrop_code": 8947,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          28,
+          45
+        ],
+        "absolute": [
+          6,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          400,
+          800
+        ],
+        "absolute": [
+          100,
+          900
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8.5
+        ],
+        "absolute": [
+          5.5,
+          9.8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "wind",
+        "drought"
+      ],
+      "notes": "Where rainfall is below 250 mm it is confined to streams. Drought hardy, withstands hot dry winds."
+    },
+    "Rhizophora mucronata": {
+      "ecocrop_name": "Rhizophora mucronata",
+      "ecocrop_code": 1849,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          28
+        ],
+        "absolute": [
+          15,
+          32
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          2500
+        ],
+        "absolute": [
+          1000,
+          3000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.7,
+          7.2
+        ],
+        "absolute": [
+          6.5,
+          7.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly"
+        ],
+        "absolute": [
+          "poorly"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding"
+      ],
+      "notes": "Listed in the guideline only under zone 5 (mangrove species). Climate and soil numbers cannot show whether a point is a tidal site.",
+      "habitat": "coastal_mangrove"
+    },
+    "Salvadora persica": {
+      "ecocrop_name": "Salvadora persica",
+      "ecocrop_code": 9506,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          15,
+          30
+        ],
+        "absolute": [
+          12,
+          42
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          700
+        ],
+        "absolute": [
+          200,
+          1500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          7,
+          8
+        ],
+        "absolute": [
+          6.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding",
+        "coastal salt spray"
+      ],
+      "notes": ""
+    },
+    "Syzygium cumini": {
+      "ecocrop_name": "Syzygium cumini",
+      "ecocrop_code": 1030,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          32
+        ],
+        "absolute": [
+          12,
+          48
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1500,
+          6000
+        ],
+        "absolute": [
+          800,
+          9900
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7
+        ],
+        "absolute": [
+          4.5,
+          8
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "wind",
+        "drought"
+      ],
+      "notes": "EcoCrop introduction risk: can become a weed."
+    },
+    "Tamarindus indica": {
+      "ecocrop_name": "Tamarindus indica",
+      "ecocrop_code": 2047,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          35
+        ],
+        "absolute": [
+          12,
+          45
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          800,
+          3000
+        ],
+        "absolute": [
+          300,
+          4500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          6.5
+        ],
+        "absolute": [
+          4.5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "notes": ""
+    },
+    "Tamarix aphylla": {
+      "ecocrop_name": "Tamarix aphylla",
+      "ecocrop_code": 10274,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          27,
+          40
+        ],
+        "absolute": [
+          8,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          400
+        ],
+        "absolute": [
+          200,
+          500
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          7.5
+        ],
+        "absolute": [
+          6,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "well",
+          "excessive"
+        ],
+        "absolute": [
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "notes": ""
+    },
+    "Terminalia arjuna": {
+      "ecocrop_name": "Terminalia arjuna",
+      "ecocrop_code": 10321,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          33
+        ],
+        "absolute": [
+          5,
+          47
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1000,
+          1500
+        ],
+        "absolute": [
+          750,
+          1800
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          6
+        ],
+        "absolute": [
+          5,
+          7
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "low"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "notes": ""
+    },
+    "Thespesia populnea": {
+      "ecocrop_name": "Thespesia populnea",
+      "ecocrop_code": 2075,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          20,
+          30
+        ],
+        "absolute": [
+          10,
+          35
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          1000,
+          3000
+        ],
+        "absolute": [
+          800,
+          5000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          6.5,
+          8
+        ],
+        "absolute": [
+          6,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "medium",
+        "absolute": "high"
+      },
+      "drainage": {
+        "optimal": [
+          "poorly",
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well"
+        ]
+      },
+      "abiotic_tolerance": [
+        "flooding",
+        "coastal salt spray"
+      ],
+      "notes": ""
+    },
+    "Ziziphus mauritiana": {
+      "ecocrop_name": "Ziziphus mauritiana",
+      "ecocrop_code": 17633,
+      "match_basis": "scientific name",
+      "temperature_c": {
+        "optimal": [
+          25,
+          42
+        ],
+        "absolute": [
+          7,
+          50
+        ]
+      },
+      "rainfall_mm": {
+        "optimal": [
+          300,
+          1500
+        ],
+        "absolute": [
+          130,
+          4000
+        ]
+      },
+      "ph": {
+        "optimal": [
+          5.5,
+          7.5
+        ],
+        "absolute": [
+          5,
+          8.5
+        ]
+      },
+      "salinity": {
+        "optimal": "low",
+        "absolute": "medium"
+      },
+      "drainage": {
+        "optimal": [
+          "well"
+        ],
+        "absolute": [
+          "poorly",
+          "well",
+          "excessive"
+        ]
+      },
+      "abiotic_tolerance": [
+        "drought"
+      ],
+      "abiotic_susceptibility": [
+        "humidity"
+      ],
+      "notes": ""
+    }
+  }
+}

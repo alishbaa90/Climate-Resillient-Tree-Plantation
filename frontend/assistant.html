@@ -32,12 +32,19 @@ button:disabled{opacity:.6;cursor:wait}
 .m{max-width:80ch;padding:13px 17px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.user{align-self:flex-end;background:var(--btn)}
 .m.bot{align-self:flex-start;background:var(--bub)}
+.m.site{white-space:normal}
 .tag{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:99px;margin-bottom:8px;background:#2f6f4f}
 .tag.partial{background:#8a6a1f}.tag.unavailable{background:#7a3b2e}
 .src{display:inline-block;font-size:12.5px;background:#3a3026;border-radius:8px;padding:2px 9px;margin:10px 6px 0 0}
 .warn{font-size:13px;color:var(--warn);margin-top:10px;white-space:normal}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{background:#3a3026;border:1px solid var(--line);font-size:14px}
+.chips button.on{background:var(--btn);border-color:var(--acc)}
+.site .sm{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.site .one{padding:7px 0;border-bottom:1px solid var(--line)}
+.site details summary{cursor:pointer;color:var(--acc);margin-top:6px;font-size:13px}
+.pc{display:inline-block;font-size:12px;padding:1px 8px;margin:3px 4px 0 0;border-radius:99px;border:1px solid var(--line)}
+.pc.optimal{border-color:var(--acc)}.pc.marginal{border-color:var(--warn)}.pc.outside{border-color:var(--bad)}
 form{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
 form input{flex:1;padding:12px 15px;border-radius:12px;border:1px solid #6d5f4c;background:var(--bg);color:var(--ink);font:inherit}
 .hint{color:var(--mute);font-size:13px;padding:0 16px 12px}
@@ -84,6 +91,17 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TAGS = { answer: "Evidence-backed", partial: "Partial evidence", unavailable: "Evidence unavailable" };
 const EXAMPLES = ["Which trees have high salinity tolerance?", "Is Shisham suitable for Thatta?", "What is the soil EC in Thatta?"];
+
+// A point can arrive from the Map Explorer (?q=...&lat=...&lon=...). Then the answer is a rule-based check of the
+// reference species (GET /recommend), not a document search: coordinates do not appear in the documents.
+const PARAMS = new URLSearchParams(location.search);
+const GEO = (() => {
+  const la = parseFloat(PARAMS.get("lat")), lo = parseFloat(PARAMS.get("lon"));
+  return Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { lat: la, lon: lo } : null;
+})();
+const site = { irrigated: false, salinity: "" };
+const LAB = { temperature: "Temperature", rainfall: "Rain", ph: "Soil pH", salinity: "Salt in soil" };
+const ST = { optimal: "good", marginal: "borderline", outside: "outside range", unknown: "unknown", not_applied: "not checked" };
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let token = null, convId = null, busy = false;
@@ -144,7 +162,7 @@ async function send() {
   const q = $("#q").value.trim();
   if (!q || busy) return;
   busy = true; $("#send").disabled = true; $("#q").value = "";
-  if (!convId) $("#msgs").innerHTML = "";
+  if (!convId && !document.querySelector(".site")) $("#msgs").innerHTML = "";
   addMsg({ role: "user", content: q });
   const wait = addMsg({ role: "assistant", content: "Searching the documents..." });
   try {
@@ -158,6 +176,83 @@ async function send() {
   busy = false; $("#send").disabled = false; $("#q").focus();
 }
 
+// ---- Tree check for a point from the map (rule-based, from GET /recommend) ----
+const uniq = list => {
+  const out = [];
+  for (const t of list.flatMap(x => x.split(",")).map(x => x.trim()).filter(Boolean)) if (!out.includes(t)) out.push(t);
+  return out;
+};
+
+function docLine(d) {
+  if (!d) return "Not found in the guideline species tables.";
+  const zones = d.sindh_zones.map(z => `Zone ${z.zone.split(".")[0]}, ${z.category.replace(" Species", "").toLowerCase()} (p.${z.page})`).join("; ");
+  const sal = d.annex3_salinity.map(x => `${x.level} (p.${x.page})`).join(", ");
+  return `Guideline: Sindh zones ${zones || "none listed"}. Annex 3 salinity tolerance: ${sal || "not listed"}.`;
+}
+
+function siteCard(r, showSal) {
+  const chips = Object.keys(LAB).filter(k => showSal || k !== "salinity").map(k => {
+    const c = r.checks[k];
+    return `<span class="pc ${c.status}">${LAB[k]}: ${ST[c.status]}${c.near_limit ? "*" : ""}</span>`;
+  }).join("");
+  const names = r.documents ? uniq(r.documents.local_names).slice(0, 2) : [];
+  const alias = names.length ? ` <span class="sm">(${esc(names.join(", "))})</span>` : "";
+  const extra = [docLine(r.documents), r.document_name ? `Guideline name: ${r.document_name}.` : "", r.notes, r.data_issue, ...(r.source_conflicts || [])].filter(Boolean);
+  return `<div class="one"><strong><em>${esc(r.species)}</em></strong>${alias}<div>${chips}</div><details><summary>Details</summary>${extra.map(n => `<p class="sm">${esc(n)}</p>`).join("")}</details></div>`;
+}
+
+function siteHtml(d) {
+  const showSal = !!d.assumptions.salinity;
+  const coastal = d.results.filter(r => r.habitat === "coastal_mangrove");
+  const land = d.results.filter(r => r.habitat !== "coastal_mangrove");
+  const fit = land.filter(r => r.verdict === "all_optimal" || r.verdict === "within_limits");
+  const more = fit.slice(5).concat(land.filter(r => !fit.includes(r)));
+  const lead = `${fit.length} of ${land.length} trees we checked may do well here (${d.assumptions.irrigated ? "with irrigation" : "on rain only"}).${showSal ? "" : " We have not checked how salty the soil is."}`;
+  const btn = (grp, val, text, on) => `<button type="button" class="${on ? "on" : ""}" data-${grp}="${val}">${text}</button>`;
+  const water = [["rain", "No, rain only"], ["irr", "Yes, irrigation"]].map(([v, t]) => btn("w", v, t, (d.assumptions.irrigated ? "irr" : "rain") === v)).join("");
+  const sal = [["", "Don't know"], ["low", "Not salty"], ["medium", "A little salty"], ["high", "Very salty"]].map(([v, t]) => btn("s", v, t, (d.assumptions.salinity || "") === v)).join("");
+  const missing = d.not_assessed.map(n => `<div class="one"><strong><em>${esc(n.species)}</em></strong><p class="sm">No reference data to check this tree. ${esc(docLine(n.documents))}</p></div>`).join("");
+  const localOf = r => (r.documents ? uniq(r.documents.local_names)[0] : "") || "";
+  const top = fit.slice(0, 3).map(r => (localOf(r) ? `${localOf(r)} (${r.species})` : r.species));
+  const also = fit.slice(3, 8).map(r => localOf(r) || r.species);
+  const short = top.length ? `These trees may suit this spot: ${top.join(", ")}.` : "None of the trees we checked fit well at this spot.";
+  return `<span class="tag">Quick check (reference data)</span><br><strong>${esc(short)}</strong>
+    ${also.length ? `<p class="sm">Also possible: ${esc(also.join(", "))}.</p>` : ""}
+    <p class="sm">${esc(lead)}</p>
+    <p class="sm">Will the trees get water other than rain?</p><div class="chips">${water}</div>
+    <p class="sm">Is the soil salty?</p><div class="chips">${sal}</div>
+    <div class="chips"><button type="button" class="askdoc">Which trees handle salty soil? (from documents)</button></div>
+    <p class="sm">This is a quick check from reference data, not a planting recommendation. Please confirm with a local forestry or agriculture expert. It is not saved to your chat history.</p>
+    <details><summary>Details for experts</summary>
+      <p class="sm">* means close to the tree's limit.</p>
+      ${fit.slice(0, 5).map(r => siteCard(r, showSal)).join("")}
+      ${more.length ? `<details><summary>More trees (${more.length})</summary>${more.map(r => siteCard(r, showSal)).join("")}</details>` : ""}
+      ${coastal.length ? `<details><summary>Mangrove trees (${coastal.length})</summary><p class="sm">These trees grow only in tidal (sea-water) areas. Our numbers cannot tell if this spot is tidal, so check with an expert first.</p>${coastal.map(r => siteCard(r, showSal)).join("")}</details>` : ""}
+      ${missing ? `<details><summary>Not checked (${d.not_assessed.length})</summary>${missing}</details>` : ""}
+      <details><summary>About this check</summary>${d.notes.map(n => `<p class="sm">${esc(n)}</p>`).join("")}</details>
+    </details>`;
+}
+
+function wireSite(box) {
+  box.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { site.irrigated = b.dataset.w === "irr"; runSiteCheck(box); });
+  box.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { site.salinity = b.dataset.s; runSiteCheck(box); });
+  const doc = box.querySelector(".askdoc");
+  if (doc) doc.onclick = () => { $("#q").value = EXAMPLES[0]; send(); };
+}
+
+async function runSiteCheck(box) {
+  box.innerHTML = `<span class="tag">Quick check (reference data)</span><br>Checking trees for this spot. This can take up to a minute...`;
+  try {
+    const path = `/recommend?lat=${GEO.lat}&lon=${GEO.lon}&irrigated=${site.irrigated}` + (site.salinity ? `&salinity=${site.salinity}` : "");
+    const d = await api(path, { method: "GET" });
+    box.innerHTML = siteHtml(d);
+    wireSite(box);
+  } catch (e) {
+    box.innerHTML = `<span class="tag unavailable">Not available</span><br>${esc(e.message)}<div class="chips"><button type="button" class="retry">Retry</button></div>`;
+    box.querySelector(".retry").onclick = () => runSiteCheck(box);
+  }
+}
+
 $("#newchat").onclick = () => { convId = null; showEmpty(); loadList(); $("#q").focus(); };
 $("#askform").onsubmit = e => { e.preventDefault(); send(); };
 $("#signout").onclick = async () => { await sb.auth.signOut(); location.href = LOGIN_PAGE; };
@@ -169,9 +264,18 @@ $("#signout").onclick = async () => { await sb.auth.signOut(); location.href = L
   token = data.session.access_token;
   sb.auth.onAuthStateChange((_e, s) => { if (s) token = s.access_token; });
   showEmpty(); loadList();
-  // A question can arrive from the Map Explorer (?q=...). It is only filled in: the person presses Ask.
-  const prefill = new URLSearchParams(location.search).get("q");
-  if (prefill) { $("#q").value = prefill.slice(0, 500); $("#q").focus(); }
+  const prefill = PARAMS.get("q");
+  if (GEO) {
+    // From the map: show the question and answer it with the rule-based tree check.
+    $("#msgs").innerHTML = "";
+    addMsg({ role: "user", content: (prefill || `Which trees can I plant near latitude ${GEO.lat}, longitude ${GEO.lon} in Thatta?`).slice(0, 500) });
+    const box = addMsg({ role: "assistant", content: "" });
+    box.classList.add("site");
+    runSiteCheck(box);
+  } else if (prefill) {
+    // A plain question is only filled in: the person presses Ask.
+    $("#q").value = prefill.slice(0, 500); $("#q").focus();
+  }
 })();
 </script>
 </body>

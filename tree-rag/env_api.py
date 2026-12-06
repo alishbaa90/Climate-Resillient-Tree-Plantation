@@ -7,11 +7,13 @@ import requests
 from fastapi import APIRouter, Header, HTTPException
 
 import environment
+import recommend
 import supabase_client as db
 
 log = logging.getLogger("tree-api")
 router = APIRouter()
 SPECIES_FILE = os.getenv("SPECIES_JSON", os.path.join("data", "species.json"))
+TRAITS_FILE = recommend.TRAITS_FILE  # data/species_traits.json (FAO EcoCrop ranges)
 _FILE_CACHE = {}  # path -> (file modified time, parsed JSON)
 
 
@@ -93,4 +95,31 @@ def environment_for_point(lat: float, lon: float, parts: Optional[str] = None,
         raise _error("environment_unavailable", "Both data services failed: " + " ".join(result["errors"].values()), 502)
     log.info("environment | %.4f,%.4f | %s", lat, lon,
              " ".join(f"{name}={'ok' if result[name] else 'failed'}" for name in wanted))
+    return result
+
+
+@router.get("/recommend")
+def recommend_for_point(lat: float, lon: float, irrigated: bool = False, salinity: Optional[str] = None,
+                        authorization: Optional[str] = Header(default=None)):
+    """Rule-based check of the reference species (FAO EcoCrop ranges) against the climate and soil of a point.
+    No language model is involved. irrigated=true switches the rainfall check off. salinity (low, medium or high)
+    is what the user states about the land: it cannot be measured from the gridded data."""
+    _require_login(authorization)
+    salinity = (salinity or "").strip().lower() or None
+    if salinity is not None and salinity not in recommend.SALINITY_ORDER:
+        raise _error("invalid_salinity", "salinity must be 'low', 'medium' or 'high' (or left out).", 422)
+    if not os.path.exists(TRAITS_FILE):
+        raise _error("traits_missing", "The species requirements file (species_traits.json) is not installed on the server.", 404)
+    try:
+        env = environment.get_environment(lat, lon, environment.ALL_PARTS)
+    except environment.OutsideCoverage as error:
+        raise _error("outside_coverage", str(error), 422)
+    except ValueError as error:
+        raise _error("invalid_point", str(error), 422)
+
+    if env["climate"] is None and env["soil"] is None:
+        log.error("Environment providers failed: %s", env["errors"])
+        raise _error("environment_unavailable", "Both data services failed: " + " ".join(env["errors"].values()), 502)
+    result = recommend.recommend(env, _json_file(TRAITS_FILE), irrigated=irrigated, salinity=salinity)
+    log.info("recommend | %.4f,%.4f | irrigated=%s salinity=%s | %s", lat, lon, irrigated, salinity, result["summary"])
     return result

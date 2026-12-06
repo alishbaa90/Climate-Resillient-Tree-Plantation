@@ -61,7 +61,7 @@ h1{margin:0 0 4px;font-size:26px}
 
 <main>
   <h1>Map Explorer</h1>
-  <p class="lead">Click a point inside the green Thatta boundary to see estimated climate and topsoil there. These are gridded estimates, not field measurements.</p>
+  <p class="lead">Click a point inside the green Thatta boundary to see estimated climate and topsoil there. These are gridded estimates, not field measurements. Then use "Ask about this location" to ask the assistant which trees suit that point.</p>
   <div class="tools">
     <button class="ghost small" id="locate" type="button">Use my location</button>
     <button class="ghost small" id="fit" type="button">Show full district</button>
@@ -167,9 +167,8 @@ function render() {
     <p class="small-note">Selected point: ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</p>
     ${climateHtml(s.climate, s.errors.climate)}
     ${soilHtml(s.soil, s.errors.soil)}
-    <div class="actions"><a href="assistant.html?q=${encodeURIComponent(q)}"><button type="button">Ask about this location</button></a></div>
-    <p class="small-note">The assistant answers only from the documents. These live values are not sent to it.</p>
-    ${s.notes.map(n => `<p class="small-note">${esc(n)}</p>`).join("")}
+    <div class="actions"><a href="assistant.html?q=${encodeURIComponent(q)}&lat=${s.lat.toFixed(4)}&lon=${s.lng.toFixed(4)}"><button type="button">Ask about this location</button></a></div>
+    <p class="small-note">The assistant's document answers do not use these values. The tree check is rule-based, from reference ranges.</p>
     ${when ? `<p class="small-note">Retrieved ${esc(when)}</p>` : ""}`;
   const rs = $("#retry-soil"), rc = $("#retry-climate");
   if (rs) rs.onclick = () => loadPart("soil", s.id);

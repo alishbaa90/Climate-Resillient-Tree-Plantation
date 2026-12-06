@@ -52,7 +52,7 @@ h2{margin:0 0 4px;font-size:19px}
 
 <main>
   <h1>Knowledge Sources</h1>
-  <p class="lead">The assistant answers only from these three documents (121 indexed passages in total). Page numbers in answers are the page numbers of the indexed PDF files.</p>
+  <p class="lead">The assistant's document answers come only from these three documents (121 indexed passages in total). Page numbers in answers are the page numbers of the indexed PDF files. The quick tree check on the map and assistant pages also uses a reference database, described after the documents.</p>
 
   <article class="doc">
     <h2>National tree-planting guideline</h2>
@@ -85,12 +85,24 @@ h2{margin:0 0 4px;font-size:19px}
     </dl>
   </article>
 
+  <article class="doc">
+    <h2>Reference database for the quick tree check</h2>
+    <p class="cite">&copy; FAO. EcoCrop database (crop ecological requirements), accessed December 2026, taken from a copy in the OpenCLIM/ecocrop repository on GitHub. Used for non-commercial purposes, with FAO acknowledged as the source. Not endorsed by FAO.</p>
+    <div class="chips"><span class="chip scope">Global reference ranges</span><span class="chip">Database, not a document</span></div>
+    <dl>
+      <dt>What it contains</dt><dd>For each plant, the best range and the tolerated range of temperature, yearly rainfall and soil pH, plus a salinity class and other soil needs.</dd>
+      <dt>How it is used</dt><dd>Only by the quick tree check on the map and assistant pages, and only by a program. The language model does not see it, and it is not part of the 121 indexed passages.</dd>
+      <dt>Reach</dt><dd>The ranges are not specific to Thatta. Rainfall ranges describe growth on rain alone. Some trees listed in the guideline have no record in it, and the quick check shows them as not checked.</dd>
+    </dl>
+  </article>
+
   <section class="limits">
     <h2>What the documents do not say</h2>
     <ul>
       <li>Which silvo-ecological zone Thatta belongs to. The guideline does not mention Thatta, so the assistant answers "Evidence unavailable" or "Partial evidence" for such questions.</li>
       <li>Numeric salinity limits for the Low, Medium and High levels in Annex 3. A Low level does not mean a species is unsuitable.</li>
       <li>Planting recommendations for Thatta from the two research papers. They describe a survey and pot experiments.</li>
+      <li>Temperature, rainfall or pH limits for each species. The quick tree check takes these from the reference database above, not from the documents.</li>
     </ul>
     <p class="note">A Punjab Forest Department species list was collected earlier but is not used for Thatta answers. Passage counts are as of the last time the knowledge base was built.</p>
   </section>

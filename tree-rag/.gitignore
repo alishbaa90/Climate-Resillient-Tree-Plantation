@@ -1,20 +1,17 @@
-
 .env
-.token
 *.env
-
-# Python
+.token
 venv/
 __pycache__/
 *.pyc
-
-# copyrighted inputs: the app reads the knowledge base from Qdrant, so the PDFs are not needed to run it
+.vscode/
 tree-rag/data/*.pdf
-
-# text dumps of the knowledge base made while checking the evaluation
+tree-rag/data/*.csv
+tree-rag/data/species_traits_new.json
+tree-rag/data/species_traits_manual.json
+tree-rag/data/traits_report.txt
 tree-rag/chunk_overview.txt
 tree-rag/chunk_tables.txt
 tree-rag/chunk_text.txt
 tree-rag/keyword_checks.txt
-
-*.zip
+frontend/index_old.html

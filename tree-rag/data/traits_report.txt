@@ -1,0 +1,28 @@
+EcoCrop CSV rows read: 2568 (data\EcoCrop_DB.csv)
+Guideline species considered (listed in Sindh zone tables, or Annex 3, or already in the current traits file): 45
+Written: 35 species with ranges -> data\species_traits_new.json
+Matched by: alias approved in species_aliases.json = 2, guideline Table 2 synonym = 2, scientific name = 31
+Not found in EcoCrop (10): Commiphora wightii, Cordia dichotoma, Cordia myxa, Ficus religiosa, Salix tetrasperma, Salvadora oleoides, Senegalia modesta, Tamarix dioica, Tecomella undulata, Vachellia jacquemontii
+Found but no usable ranges (0): none
+Duplicate EcoCrop names ignored (first row used): 0
+
+SOURCE VALUES THAT CONTRADICT THEMSELVES (those parts are not used):
+  Faidherbia albida: temperature: absolute max (13) is below optimal max (30) in the source, so the absolute max is not used.
+
+MATCHES TO REVIEW (found only through EcoCrop's synonym list):
+  none
+
+NOT FOUND: SAME-GENUS NAMES IN ECOCROP (hints for you to check, nothing here is used automatically):
+  Commiphora wightii: Commiphora africana
+  Cordia dichotoma: Cordia africana, Cordia alliodora
+  Cordia myxa: Cordia africana, Cordia alliodora
+  Ficus religiosa: Ficus abutilifolia, Ficus auriculata, Ficus benghalensis, Ficus carica, Ficus elastica, Ficus glumosa, Ficus macrophylla, Ficus subcordata, Ficus sycomorus, Ficus thonningii, Ficus vogelii
+  Salix tetrasperma: Salix alba, Salix babylonica var. sacramenta, Salix flavida
+  Salvadora oleoides: Salvadora persica
+  Senegalia modesta: Acacia abyssinica, Acacia acradenia, Acacia acuminata, Acacia ammobia, Acacia ampliceps, Acacia ancistrocarpa, Acacia aneura, Acacia angustissima, Acacia anticeps, Acacia argyrodendron, Acacia ataxacantha, Acacia aulacocarpa, Acacia auriculiformis, Acacia bidwillii, Acacia brachystachya ...
+  Tamarix dioica: Tamarix aphylla, Tamarix chinensis, Tamarix gallica
+  Tecomella undulata: Tecoma stans
+  Vachellia jacquemontii: Acacia abyssinica, Acacia acradenia, Acacia acuminata, Acacia ammobia, Acacia ampliceps, Acacia ancistrocarpa, Acacia aneura, Acacia angustissima, Acacia anticeps, Acacia argyrodendron, Acacia ataxacantha, Acacia aulacocarpa, Acacia auriculiformis, Acacia bidwillii, Acacia brachystachya ...
+
+COMPARISON WITH THE CURRENT species_traits.json (values typed from portal screenshots):
+  14 species compared, 0 difference(s).
