@@ -57,11 +57,11 @@ def _parse_parts(parts):
 
 @router.get("/boundary")
 def district_boundary(authorization: Optional[str] = Header(default=None)):
-    """The district boundary (GeoJSON) that the map draws and that /environment uses for its coverage check."""
+    """The boundary (GeoJSON) that the map draws and that /environment uses for its coverage check."""
     _require_login(authorization)
     path = environment.BOUNDARY_FILE
     if not os.path.exists(path):
-        raise _error("boundary_missing", "The district boundary file is not installed on the server.", 404)
+        raise _error("boundary_missing", "The boundary file is not installed on the server.", 404)
     return _json_file(path)
 
 
@@ -100,14 +100,19 @@ def environment_for_point(lat: float, lon: float, parts: Optional[str] = None,
 
 @router.get("/recommend")
 def recommend_for_point(lat: float, lon: float, irrigated: bool = False, salinity: Optional[str] = None,
-                        authorization: Optional[str] = Header(default=None)):
+                        zone: Optional[str] = None, authorization: Optional[str] = Header(default=None)):
     """Rule-based check of the reference species (FAO EcoCrop ranges) against the climate and soil of a point.
     No language model is involved. irrigated=true switches the rainfall check off. salinity (low, medium or high)
-    is what the user states about the land: it cannot be measured from the gridded data."""
+    is what the user states about the land: it cannot be measured from the gridded data. zone (1 to 6) is the
+    guideline zone the user says the land is in: it only changes the order of the list, never a check.
+    When a site input could not be read, the answer says "complete": false and lists what is missing."""
     _require_login(authorization)
     salinity = (salinity or "").strip().lower() or None
     if salinity is not None and salinity not in recommend.SALINITY_ORDER:
         raise _error("invalid_salinity", "salinity must be 'low', 'medium' or 'high' (or left out).", 422)
+    zone = (zone or "").strip() or None
+    if zone is not None and zone not in recommend.ZONES:
+        raise _error("invalid_zone", "zone must be a number from 1 to 6 (or left out).", 422)
     if not os.path.exists(TRAITS_FILE):
         raise _error("traits_missing", "The species requirements file (species_traits.json) is not installed on the server.", 404)
     try:
@@ -120,6 +125,7 @@ def recommend_for_point(lat: float, lon: float, irrigated: bool = False, salinit
     if env["climate"] is None and env["soil"] is None:
         log.error("Environment providers failed: %s", env["errors"])
         raise _error("environment_unavailable", "Both data services failed: " + " ".join(env["errors"].values()), 502)
-    result = recommend.recommend(env, _json_file(TRAITS_FILE), irrigated=irrigated, salinity=salinity)
-    log.info("recommend | %.4f,%.4f | irrigated=%s salinity=%s | %s", lat, lon, irrigated, salinity, result["summary"])
+    result = recommend.recommend(env, _json_file(TRAITS_FILE), irrigated=irrigated, salinity=salinity, zone=zone)
+    log.info("recommend | %.4f,%.4f | irrigated=%s salinity=%s zone=%s complete=%s | %s", lat, lon, irrigated,
+             salinity, zone, result["complete"], result["summary"][:120])
     return result

@@ -40,8 +40,11 @@ button:disabled{opacity:.6;cursor:wait}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chips button{background:#3a3026;border:1px solid var(--line);font-size:14px}
 .chips button.on{background:var(--btn);border-color:var(--acc)}
+.chips select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#3a3026;color:var(--ink)}
 .site .sm{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .site .one{padding:7px 0;border-bottom:1px solid var(--line)}
+.site .incomplete{border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin:6px 0}
+.site .incomplete strong{color:var(--warn)}
 .site details summary{cursor:pointer;color:var(--acc);margin-top:6px;font-size:13px}
 .pc{display:inline-block;font-size:12px;padding:1px 8px;margin:3px 4px 0 0;border-radius:99px;border:1px solid var(--line)}
 .pc.optimal{border-color:var(--acc)}.pc.marginal{border-color:var(--warn)}.pc.outside{border-color:var(--bad)}
@@ -73,7 +76,7 @@ form input{flex:1;padding:12px 15px;border-radius:12px;border:1px solid #6d5f4c;
   <section class="panel">
     <div id="msgs" aria-live="polite"></div>
     <form id="askform">
-      <input id="q" maxlength="500" autocomplete="off" placeholder="Ask about a species, soil or plantation practice in Thatta..." aria-label="Your question">
+      <input id="q" maxlength="500" autocomplete="off" placeholder="Ask about a species, soil or plantation practice in Sindh..." aria-label="Your question">
       <button id="send" type="submit">Ask</button>
     </form>
     <div class="hint">Answers use only the knowledge sources. Check the cited page before you plant.</div>
@@ -99,9 +102,11 @@ const GEO = (() => {
   const la = parseFloat(PARAMS.get("lat")), lo = parseFloat(PARAMS.get("lon"));
   return Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { lat: la, lon: lo } : null;
 })();
-const site = { irrigated: false, salinity: "" };
+const site = { irrigated: false, salinity: "", zone: "" };
 const LAB = { temperature: "Temperature", rainfall: "Rain", ph: "Soil pH", salinity: "Salt in soil" };
 const ST = { optimal: "good", marginal: "borderline", outside: "outside range", unknown: "unknown", not_applied: "not checked" };
+// The six Sindh zones of the national guideline (the guideline gives no map, so the person chooses).
+const ZONES = [["", "Don't know"], ["1", "1. Subtropical Semi-Arid Hills"], ["2", "2. Subtropical Irrigated Plains (Perennial)"], ["3", "3. Subtropical Irrigated Plains (Non-Perennial)"], ["4", "4. Subtropical Riverine Arid Flood Plains"], ["5", "5. Subtropical Riverine Arid Flood Plains"], ["6", "6. Subtropical Arid Desert"]];
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let token = null, convId = null, busy = false;
@@ -132,7 +137,7 @@ function addMsg(m) {
 }
 
 function showEmpty() {
-  $("#msgs").innerHTML = `<div class="m bot">Ask a question about trees and soil in Thatta. Try one of these:<div class="chips">${EXAMPLES.map(e => `<button type="button" class="ex">${esc(e)}</button>`).join("")}</div></div>`;
+  $("#msgs").innerHTML = `<div class="m bot">Ask a question about trees and soil in Sindh. The documents cover Thatta best. Try one of these:<div class="chips">${EXAMPLES.map(e => `<button type="button" class="ex">${esc(e)}</button>`).join("")}</div></div>`;
   document.querySelectorAll(".ex").forEach(b => b.onclick = () => { $("#q").value = b.textContent; send(); });
 }
 
@@ -197,12 +202,16 @@ function siteCard(r, showSal) {
   }).join("");
   const names = r.documents ? uniq(r.documents.local_names).slice(0, 2) : [];
   const alias = names.length ? ` <span class="sm">(${esc(names.join(", "))})</span>` : "";
-  const extra = [docLine(r.documents), r.document_name ? `Guideline name: ${r.document_name}.` : "", r.notes, r.data_issue, ...(r.source_conflicts || [])].filter(Boolean);
+  const zoneText = (r.zone_listing || []).map(z => `zone ${z.zone}, ${z.category.replace(" Species", "").toLowerCase()} (p.${z.page})`).join("; ");
+  const extra = [zoneText ? `Listed by the guideline for your chosen zone: ${zoneText}.` : "", docLine(r.documents), r.document_name ? `Guideline name: ${r.document_name}.` : "", r.notes, r.data_issue, ...(r.source_conflicts || [])].filter(Boolean);
   return `<div class="one"><strong><em>${esc(r.species)}</em></strong>${alias}<div>${chips}</div><details><summary>Details</summary>${extra.map(n => `<p class="sm">${esc(n)}</p>`).join("")}</details></div>`;
 }
 
 function siteHtml(d) {
   const showSal = !!d.assumptions.salinity;
+  const zone = d.assumptions.zone || "";
+  const missing = (d.inputs && d.inputs.missing) || [];
+  const incomplete = missing.length > 0;
   const coastal = d.results.filter(r => r.habitat === "coastal_mangrove");
   const land = d.results.filter(r => r.habitat !== "coastal_mangrove");
   const fit = land.filter(r => r.verdict === "all_optimal" || r.verdict === "within_limits");
@@ -211,16 +220,35 @@ function siteHtml(d) {
   const btn = (grp, val, text, on) => `<button type="button" class="${on ? "on" : ""}" data-${grp}="${val}">${text}</button>`;
   const water = [["rain", "No, rain only"], ["irr", "Yes, irrigation"]].map(([v, t]) => btn("w", v, t, (d.assumptions.irrigated ? "irr" : "rain") === v)).join("");
   const sal = [["", "Don't know"], ["low", "Not salty"], ["medium", "A little salty"], ["high", "Very salty"]].map(([v, t]) => btn("s", v, t, (d.assumptions.salinity || "") === v)).join("");
-  const missing = d.not_assessed.map(n => `<div class="one"><strong><em>${esc(n.species)}</em></strong><p class="sm">No reference data to check this tree. ${esc(docLine(n.documents))}</p></div>`).join("");
+  const zoneSelect = `<select data-z aria-label="Guideline zone">${ZONES.map(([v, t]) => `<option value="${v}"${v === zone ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const missingRows = d.not_assessed.map(n => `<div class="one"><strong><em>${esc(n.species)}</em></strong><p class="sm">No reference data to check this tree. ${esc(docLine(n.documents))}</p></div>`).join("");
   const localOf = r => (r.documents ? uniq(r.documents.local_names)[0] : "") || "";
   const top = fit.slice(0, 3).map(r => (localOf(r) ? `${localOf(r)} (${r.species})` : r.species));
   const also = fit.slice(3, 8).map(r => localOf(r) || r.species);
   const short = top.length ? `These trees may suit this spot: ${top.join(", ")}.` : "None of the trees we checked fit well at this spot.";
-  return `<span class="tag">Quick check (reference data)</span><br><strong>${esc(short)}</strong>
-    ${also.length ? `<p class="sm">Also possible: ${esc(also.join(", "))}.</p>` : ""}
-    <p class="sm">${esc(lead)}</p>
+
+  // A check with a missing input is not a full check: say so and do not present a short list as an answer.
+  let head;
+  if (incomplete) {
+    const errs = Object.values((d.inputs && d.inputs.errors) || {});
+    const why = errs.map(esc).join(" ");
+    const noData = errs.some(t => /no soil data/i.test(t));
+    const tip = noData
+      ? "This spot may be a town, water or other built-up land, so the soil map has nothing here. Click a point in a nearby field a few kilometres away."
+      : "If it fails right away, wait about 20 seconds and try again.";
+    head = `<div class="incomplete"><strong>This is not a full check.</strong>
+      <p class="sm">We could not read ${esc(missing.join(" and "))} for this spot. ${why}</p>
+      <div class="chips"><button type="button" class="again">Try again</button></div>
+      <p class="sm">${esc(tip)} The list in the expert details uses only the numbers we did get, so do not rely on it yet.</p></div>`;
+  } else {
+    head = `<strong>${esc(short)}</strong>
+      ${also.length ? `<p class="sm">Also possible: ${esc(also.join(", "))}.</p>` : ""}
+      <p class="sm">${esc(lead)}</p>`;
+  }
+  return `<span class="tag${incomplete ? " partial" : ""}">Quick check (reference data)${incomplete ? ", incomplete" : ""}</span><br>${head}
     <p class="sm">Will the trees get water other than rain?</p><div class="chips">${water}</div>
     <p class="sm">Is the soil salty?</p><div class="chips">${sal}</div>
+    <p class="sm">Do you know the guideline zone of the land? (Optional. It only changes the order of the list.)</p><div class="chips">${zoneSelect}</div>
     <div class="chips"><button type="button" class="askdoc">Which trees handle salty soil? (from documents)</button></div>
     <p class="sm">This is a quick check from reference data, not a planting recommendation. Please confirm with a local forestry or agriculture expert. It is not saved to your chat history.</p>
     <details><summary>Details for experts</summary>
@@ -228,7 +256,7 @@ function siteHtml(d) {
       ${fit.slice(0, 5).map(r => siteCard(r, showSal)).join("")}
       ${more.length ? `<details><summary>More trees (${more.length})</summary>${more.map(r => siteCard(r, showSal)).join("")}</details>` : ""}
       ${coastal.length ? `<details><summary>Mangrove trees (${coastal.length})</summary><p class="sm">These trees grow only in tidal (sea-water) areas. Our numbers cannot tell if this spot is tidal, so check with an expert first.</p>${coastal.map(r => siteCard(r, showSal)).join("")}</details>` : ""}
-      ${missing ? `<details><summary>Not checked (${d.not_assessed.length})</summary>${missing}</details>` : ""}
+      ${missingRows ? `<details><summary>Not checked (${d.not_assessed.length})</summary>${missingRows}</details>` : ""}
       <details><summary>About this check</summary>${d.notes.map(n => `<p class="sm">${esc(n)}</p>`).join("")}</details>
     </details>`;
 }
@@ -236,6 +264,9 @@ function siteHtml(d) {
 function wireSite(box) {
   box.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { site.irrigated = b.dataset.w === "irr"; runSiteCheck(box); });
   box.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { site.salinity = b.dataset.s; runSiteCheck(box); });
+  box.querySelectorAll("[data-z]").forEach(s => s.onchange = () => { site.zone = s.value; runSiteCheck(box); });
+  const again = box.querySelector(".again");
+  if (again) again.onclick = () => runSiteCheck(box);
   const doc = box.querySelector(".askdoc");
   if (doc) doc.onclick = () => { $("#q").value = EXAMPLES[0]; send(); };
 }
@@ -243,7 +274,7 @@ function wireSite(box) {
 async function runSiteCheck(box) {
   box.innerHTML = `<span class="tag">Quick check (reference data)</span><br>Checking trees for this spot. This can take up to a minute...`;
   try {
-    const path = `/recommend?lat=${GEO.lat}&lon=${GEO.lon}&irrigated=${site.irrigated}` + (site.salinity ? `&salinity=${site.salinity}` : "");
+    const path = `/recommend?lat=${GEO.lat}&lon=${GEO.lon}&irrigated=${site.irrigated}` + (site.salinity ? `&salinity=${site.salinity}` : "") + (site.zone ? `&zone=${site.zone}` : "");
     const d = await api(path, { method: "GET" });
     box.innerHTML = siteHtml(d);
     wireSite(box);
@@ -268,7 +299,7 @@ $("#signout").onclick = async () => { await sb.auth.signOut(); location.href = L
   if (GEO) {
     // From the map: show the question and answer it with the rule-based tree check.
     $("#msgs").innerHTML = "";
-    addMsg({ role: "user", content: (prefill || `Which trees can I plant near latitude ${GEO.lat}, longitude ${GEO.lon} in Thatta?`).slice(0, 500) });
+    addMsg({ role: "user", content: (prefill || `Which trees can I plant near latitude ${GEO.lat}, longitude ${GEO.lon} in Sindh?`).slice(0, 500) });
     const box = addMsg({ role: "assistant", content: "" });
     box.classList.add("site");
     runSiteCheck(box);

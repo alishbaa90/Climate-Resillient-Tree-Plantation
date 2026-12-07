@@ -42,7 +42,6 @@ h1{margin:0 0 4px;font-size:26px}
 .bars-l{display:flex;gap:4px;font-size:11px;color:var(--mute)}
 .bars-l span{flex:1;text-align:center}
 .actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
-.pill{font-size:12.5px;padding:2px 10px;border-radius:99px;background:#2f6f4f}
 @media(max-width:900px){.grid{grid-template-columns:1fr}#map{height:420px}.panel{max-height:none}main{padding:12px}}
 </style>
 </head>
@@ -61,14 +60,13 @@ h1{margin:0 0 4px;font-size:26px}
 
 <main>
   <h1>Map Explorer</h1>
-  <p class="lead">Click a point inside the green Thatta boundary to see estimated climate and topsoil there. These are gridded estimates, not field measurements. Then use "Ask about this location" to ask the assistant which trees suit that point.</p>
+  <p class="lead">Click a point inside the green Sindh boundary to see estimated climate and topsoil there. These are gridded estimates, not field measurements. Then use "Ask about this location" to see which trees may suit that point.</p>
   <div class="tools">
     <button class="ghost small" id="locate" type="button">Use my location</button>
-    <button class="ghost small" id="fit" type="button">Show full district</button>
-    <span class="pill" id="cov" hidden>District coverage</span>
+    <button class="ghost small" id="fit" type="button">Show all of Sindh</button>
   </div>
   <div class="grid">
-    <div id="map" role="application" aria-label="Map of Thatta district"></div>
+    <div id="map" role="application" aria-label="Map of Sindh"></div>
     <aside class="panel" id="panel" aria-live="polite">
       <h2>Environmental data</h2>
       <p class="small-note">Select a point inside the green boundary.</p>
@@ -143,7 +141,7 @@ function soilHtml(s, err) {
   if (!s) {
     return `<h3>Topsoil (0-30 cm)</h3><div class="msg">${esc(err || "Soil data is not available.")}</div>
       <button class="small" id="retry-soil" type="button">Retry soil</button>
-      <p class="small-note">The soil service is sometimes slow. If Retry fails right away, wait about 20 seconds and try again.</p>`;
+      <p class="small-note">${/no soil data/i.test(err || "") ? "This spot may be a town, water or built-up land, so the soil map has nothing here. Click a point in a nearby field a few kilometres away." : "The soil service is sometimes slow. If Retry fails right away, wait about 20 seconds and try again."} Without soil data the tree check is incomplete.</p>`;
   }
   return `<h3>Topsoil (0-30 cm)</h3>
     ${row("Soil pH", fmt(s.ph))}
@@ -161,7 +159,7 @@ function render() {
     $("#panel").innerHTML = `<h2>Environmental data</h2><div class="msg err">${esc(s.fatal)}</div>`;
     return;
   }
-  const q = `Which trees can I plant near latitude ${s.lat.toFixed(4)}, longitude ${s.lng.toFixed(4)} in Thatta?`;
+  const q = `Which trees can I plant near latitude ${s.lat.toFixed(4)}, longitude ${s.lng.toFixed(4)} in Sindh?`;
   const when = s.retrieved ? new Date(s.retrieved).toLocaleString() : "";
   $("#panel").innerHTML = `<h2>Environmental data</h2>
     <p class="small-note">Selected point: ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</p>
@@ -193,7 +191,7 @@ async function loadPart(part, id) {
     if (!state || state.id !== id) return;
     if (e.code === "outside_coverage") {
       if (marker) { map.removeLayer(marker); marker = null; }
-      state.fatal = "That point is outside the Thatta boundary. Click inside the green outline.";
+      state.fatal = "That point is outside the Sindh boundary. Click inside the green outline.";
     } else {
       state[part] = null;
       state.errors[part] = e.message;
@@ -216,14 +214,13 @@ async function loadBoundary() {
     const geo = await api("/boundary");
     boundaryLayer = L.geoJSON(geo, { interactive: false, style: { color: "#5be37d", weight: 2.5, fillColor: "#5be37d", fillOpacity: 0.06 } }).addTo(map);
     map.fitBounds(boundaryLayer.getBounds(), { padding: [10, 10] });
-    $("#cov").hidden = false;
   } catch (e) {
-    $("#panel").insertAdjacentHTML("beforeend", `<div class="msg err">Could not draw the district boundary: ${esc(e.message)}</div>`);
+    $("#panel").insertAdjacentHTML("beforeend", `<div class="msg err">Could not draw the Sindh boundary: ${esc(e.message)}</div>`);
   }
 }
 
 function initMap() {
-  map = L.map("map").setView([24.75, 67.9], 9);
+  map = L.map("map").setView([26.0, 68.4], 7);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
   map.on("click", e => lookup(e.latlng.lat, e.latlng.lng));
   $("#fit").onclick = () => { if (boundaryLayer) map.fitBounds(boundaryLayer.getBounds(), { padding: [10, 10] }); };

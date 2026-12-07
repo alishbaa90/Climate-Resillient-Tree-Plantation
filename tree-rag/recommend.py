@@ -15,6 +15,13 @@ Verdict of one species (a statement about reference ranges, NOT a planting recom
   within_limits   no checked value is outside the absolute range, at least one is marginal
   outside_limits  at least one checked value is outside the absolute range
   no_data         nothing could be checked
+
+When a site input is missing (for example the soil service gave no pH), the check is INCOMPLETE: the verdicts
+only use the inputs that were available. The result says so ("complete": false) so the page does not present
+a partial check as a full one.
+
+The optional guideline zone (1 to 6) changes only the ORDER of species that have the same verdict: species the
+guideline lists for that zone come first. It never changes a verdict.
 """
 import json
 import os
@@ -29,11 +36,12 @@ SALINITY_TEXT = {
     "medium": "medium (4 to 10 dS/m)",
     "high": "high (> 10 dS/m)",
 }
+ZONES = ("1", "2", "3", "4", "5", "6")  # the six Sindh zones of the national guideline
 # A value closer than this to an absolute limit is flagged near_limit (same units as the value).
 NEAR_LIMIT = {"temperature_c": 1.0, "rainfall_mm": 25.0, "ph": 0.3}
 VERDICT_ORDER = {"all_optimal": 0, "within_limits": 1, "outside_limits": 2, "no_data": 3}
 
-SOURCE_LABEL = "Reference database (FAO EcoCrop). Global ranges, not specific to Thatta and not document evidence."
+SOURCE_LABEL = "Reference database (FAO EcoCrop). Global ranges, not specific to Sindh and not document evidence."
 TEMPERATURE_NOTE = (
     "Temperature is compared as the annual mean from NASA POWER. The exact meaning of the EcoCrop "
     "temperature range is not confirmed, so treat this check as approximate."
@@ -45,6 +53,10 @@ SALINITY_NOTE = (
 SALINITY_USER_NOTE = (
     "Salinity was set by the user, not measured. EcoCrop classes are read as the highest salinity a "
     "species tolerates. They are not the same scale as Low/Medium/High in the guideline."
+)
+ZONE_NOTE = (
+    "The guideline does not say which zone a point belongs to, so the zone was chosen by the user. It only "
+    "changes the order of the list (species the guideline lists for that zone come first), not any check."
 )
 DISCLAIMER = (
     "District-level screening from gridded data and reference ranges. Confirm with a local forestry or "
@@ -87,6 +99,47 @@ def _document_info(entry):
         "annex3_salinity": [{"level": x["level"], "page": x["page"]} for x in entry.get("salinity", [])],
         "local_names": names[:3],
     }
+
+
+def _zone_number(item):
+    """'2. Irrigated Plains (Perennial)' -> '2' (the page code reads the number the same way)."""
+    return str(item.get("zone", "")).split(".")[0].strip()
+
+
+def _live_zones(info):
+    """Sindh zone listings of a species, without the rows the guideline marks as Extinct."""
+    return [z for z in (info or {}).get("sindh_zones", []) if z.get("status") != "Extinct"]
+
+
+def _is_main(listing):
+    return str(listing.get("category", "")).lower().startswith("main")
+
+
+def _guideline_rank(info, zone):
+    """Order key for species with the same verdict (0 comes first):
+    0 main species of the chosen zone, 1 other listing in the chosen zone, 2 main species of any Sindh zone,
+    3 any other live listing, 4 not listed in the Sindh zone tables."""
+    zones = _live_zones(info)
+    if zone:
+        chosen = [z for z in zones if _zone_number(z) == zone]
+        if any(_is_main(z) for z in chosen):
+            return 0
+        if chosen:
+            return 1
+    if any(_is_main(z) for z in zones):
+        return 2
+    return 3 if zones else 4
+
+
+def _zone_listing(info, zone):
+    """The guideline rows (with pages) for the chosen zone. [] when no zone was chosen or the species is not listed."""
+    if not zone:
+        return []
+    return [
+        {"zone": _zone_number(z), "category": z["category"], "page": z["page"]}
+        for z in _live_zones(info)
+        if _zone_number(z) == zone
+    ]
 
 
 def _near_limit(value, absolute, tolerance):
@@ -169,19 +222,24 @@ def _summary(results, irrigated, salinity, missing):
     if salinity is None:
         text += " Salinity was not checked."
     if missing:
-        text += " Missing inputs: " + ", ".join(missing) + "."
+        text = (
+            "INCOMPLETE CHECK (missing: " + ", ".join(missing) + "). Only the inputs that were available were "
+            "compared, so these counts are not a full result. " + text
+        )
     return text
 
 
-def recommend(environment_result, traits, irrigated=False, salinity=None, documents=None):
+def recommend(environment_result, traits, irrigated=False, salinity=None, documents=None, zone=None):
     """Check every species in `traits` against one point.
 
     environment_result: the dict returned by environment.get_environment (climate and/or soil may be None).
     traits: parsed species_traits.json.
     irrigated: True switches the rainfall check off (water is supplied).
     salinity: 'low', 'medium', 'high' or None. Only what the user states: it is never measured here.
+    zone: '1' to '6' or None. The guideline zone the user says the land is in. Only changes the order.
     """
     documents = load_documents() if documents is None else documents
+    zone = str(zone) if zone else None
     climate = environment_result.get("climate") or {}
     soil = environment_result.get("soil") or {}
     site = {
@@ -236,9 +294,15 @@ def recommend(environment_result, traits, irrigated=False, salinity=None, docume
             "data_issue": data.get("data_issue"),
             "habitat": data.get("habitat"),
             "source_conflicts": conflicts,
+            "zone_listing": _zone_listing(info, zone),
+            "_rank": _guideline_rank(info, zone),
         })
 
-    results.sort(key=lambda r: (VERDICT_ORDER[r["verdict"]], r["counts"]["outside"], r["counts"]["marginal"], r["species"]))
+    # Same verdict: species the guideline lists (chosen zone first, main species first) come before the others.
+    # The alphabet is only the last tie-break.
+    results.sort(key=lambda r: (VERDICT_ORDER[r["verdict"]], r["_rank"], r["counts"]["outside"], r["counts"]["marginal"], r["species"]))
+    for r in results:
+        del r["_rank"]
 
     notes = [SOURCE_LABEL, TEMPERATURE_NOTE,
              "Sindh zone listings and Annex 3 salinity come from the project documents (page numbers shown). "
@@ -253,6 +317,13 @@ def recommend(environment_result, traits, irrigated=False, salinity=None, docume
             "Rainfall limits describe rain-fed growth. If water will be supplied, ask again with irrigation turned on."
         )
     notes.append(SALINITY_USER_NOTE if salinity else SALINITY_NOTE)
+    if zone:
+        notes.append(ZONE_NOTE)
+    if missing:
+        notes.append(
+            "This check is incomplete because " + ", ".join(missing) + " could not be read for this point. "
+            "Try again in a minute before relying on the list."
+        )
     notes.append(DISCLAIMER)
 
     not_assessed = [
@@ -266,6 +337,7 @@ def recommend(environment_result, traits, irrigated=False, salinity=None, docume
 
     return {
         "point": environment_result.get("point"),
+        "complete": not missing,
         "inputs": {
             "temperature_mean_c": site["temperature_c"],
             "rainfall_annual_mm": site["rainfall_mm"],
@@ -274,7 +346,7 @@ def recommend(environment_result, traits, irrigated=False, salinity=None, docume
             "missing": missing,
             "errors": environment_result.get("errors") or {},
         },
-        "assumptions": {"irrigated": bool(irrigated), "salinity": salinity},
+        "assumptions": {"irrigated": bool(irrigated), "salinity": salinity, "zone": zone},
         "summary": _summary(results, irrigated, salinity, missing),
         "results": results,
         "not_assessed": not_assessed,

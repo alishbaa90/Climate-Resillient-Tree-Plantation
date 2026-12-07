@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
@@ -14,11 +15,14 @@ from nasa_power import ProviderError
 load_dotenv()
 log = logging.getLogger("tree-api")
 
-# Put the district boundary in this GeoJSON file (Polygon or MultiPolygon) to get an exact coverage check.
-BOUNDARY_FILE = os.getenv("COVERAGE_GEOJSON", os.path.join("data", "thatta_boundary.geojson"))
-# Until that file exists, a rough bounding box is used: min_lon,min_lat,max_lon,max_lat.
-# THIS BOX IS ONLY AN APPROXIMATION AROUND THE LOWER INDUS DELTA. Replace it with the real boundary.
-ROUGH_BBOX = [float(v) for v in os.getenv("COVERAGE_BBOX", "66.5,23.5,69.0,25.8").split(",")]
+# The Sindh outline (GeoJSON, Polygon or MultiPolygon) is used for the coverage check and drawn by the map.
+BOUNDARY_FILE = os.getenv("COVERAGE_GEOJSON", os.path.join("data", "sindh_boundary.geojson"))
+# The source outline has few vertices (long straight edges), so a place right at the border can fall just outside.
+# Points within this many kilometres of the outline still count as covered. Set 0 to switch it off.
+COVERAGE_BUFFER_KM = float(os.getenv("COVERAGE_BUFFER_KM", "5"))
+# Until the boundary file exists, a rough bounding box is used: min_lon,min_lat,max_lon,max_lat.
+# THIS BOX IS ONLY AN APPROXIMATION AROUND SINDH. It is used only when the boundary file is missing.
+ROUGH_BBOX = [float(v) for v in os.getenv("COVERAGE_BBOX", "66.6,23.6,71.2,28.6").split(",")]
 
 CLIMATE_TTL = 24 * 3600    # climate normals do not change
 SOIL_TTL = 7 * 24 * 3600   # soil maps do not change
@@ -64,6 +68,21 @@ def _in_ring(lon, lat, ring):
     return inside
 
 
+def _near_ring(lon, lat, ring, km):
+    """True when the point is within `km` kilometres of an edge of the ring (flat-earth approximation)."""
+    kx = 111.32 * math.cos(math.radians(lat))  # kilometres per degree of longitude at this latitude
+    ky = 110.57                                # kilometres per degree of latitude
+    limit = km * km
+    for a, b in zip(ring, ring[1:]):
+        px, py = (lon - a[0]) * kx, (lat - a[1]) * ky
+        dx, dy = (b[0] - a[0]) * kx, (b[1] - a[1]) * ky
+        length2 = dx * dx + dy * dy
+        t = 0.0 if length2 == 0 else max(0.0, min(1.0, (px * dx + py * dy) / length2))
+        if (px - t * dx) ** 2 + (py - t * dy) ** 2 <= limit:
+            return True
+    return False
+
+
 def _load_polygons():
     if not os.path.exists(BOUNDARY_FILE):
         return None
@@ -75,12 +94,18 @@ _POLYGONS = _load_polygons()
 
 
 def coverage_mode():
-    return "boundary file" if _POLYGONS else "rough bounding box (not the real district boundary)"
+    if _POLYGONS:
+        edge = f" with {COVERAGE_BUFFER_KM:g} km edge tolerance" if COVERAGE_BUFFER_KM > 0 else ""
+        return "boundary file" + edge
+    return "rough bounding box (not the real boundary)"
 
 
 def in_coverage(lat, lon):
     if _POLYGONS:
-        return any(_in_ring(lon, lat, rings[0]) and not any(_in_ring(lon, lat, h) for h in rings[1:]) for rings in _POLYGONS)
+        if any(_in_ring(lon, lat, rings[0]) and not any(_in_ring(lon, lat, h) for h in rings[1:]) for rings in _POLYGONS):
+            return True
+        # Only the outer edge of each polygon is used for the tolerance, so a hole is never widened.
+        return COVERAGE_BUFFER_KM > 0 and any(_near_ring(lon, lat, rings[0], COVERAGE_BUFFER_KM) for rings in _POLYGONS)
     min_lon, min_lat, max_lon, max_lat = ROUGH_BBOX
     return min_lon <= lon <= max_lon and min_lat <= lat <= max_lat
 
@@ -118,7 +143,7 @@ def get_environment(lat, lon, parts=ALL_PARTS):
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError("Latitude must be between -90 and 90 and longitude between -180 and 180.")
     if not in_coverage(lat, lon):
-        raise OutsideCoverage("This point is outside the area covered by the knowledge base (Thatta).")
+        raise OutsideCoverage("This point is outside the area covered by the knowledge base (Sindh).")
 
     if len(_CACHE) > 2000:
         _CACHE.clear()
