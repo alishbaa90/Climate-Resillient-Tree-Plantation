@@ -1,3 +1,5 @@
+import time
+
 import requests
 
 URL = "https://power.larc.nasa.gov/api/temporal/climatology/point"
@@ -5,10 +7,22 @@ PARAMETERS = "T2M,T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M"
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 TIMEOUT = 30
+ATTEMPTS = 2
+RETRY_PAUSE = 1.0
 
 
 class ProviderError(Exception):
-    """A data provider could not give a usable answer. The message is safe to show to the user."""
+    """A data provider could not give a usable answer. The message is safe to show to the user.
+    error.transient = True marks a temporary problem (slow, unreachable, rate limited): environment.py then
+    caches the failure for seconds, not minutes, so a retry soon after can work."""
+
+
+def _transient(message, cause=None):
+    error = ProviderError(message)
+    error.transient = True
+    if cause is not None:
+        error.__cause__ = cause
+    return error
 
 
 def _num(value):
@@ -16,18 +30,33 @@ def _num(value):
     return None if value is None or value <= -990 else float(value)
 
 
+def _get(lat, lon):
+    """One request with a retry on timeouts, connection errors and server errors."""
+    last = None
+    for attempt in range(ATTEMPTS):
+        if attempt:
+            time.sleep(RETRY_PAUSE)
+        try:
+            response = requests.get(
+                URL,
+                params={"parameters": PARAMETERS, "community": "AG", "longitude": lon, "latitude": lat, "format": "JSON"},
+                timeout=TIMEOUT,
+            )
+        except requests.RequestException as error:
+            last = _transient("NASA POWER could not be reached.", error)
+            continue
+        if response.status_code == 429:
+            raise _transient("NASA POWER is limiting requests right now. Try again in a few minutes.")
+        if response.status_code >= 500:
+            last = _transient(f"NASA POWER returned HTTP {response.status_code}.")
+            continue
+        return response
+    raise last
+
+
 def fetch(lat, lon):
     """Long-term monthly climate normals for one point from NASA POWER (a coarse grid, about 50 km)."""
-    try:
-        response = requests.get(
-            URL,
-            params={"parameters": PARAMETERS, "community": "AG", "longitude": lon, "latitude": lat, "format": "JSON"},
-            timeout=TIMEOUT,
-        )
-    except requests.RequestException as error:
-        raise ProviderError("NASA POWER could not be reached.") from error
-    if response.status_code == 429:
-        raise ProviderError("NASA POWER is limiting requests right now. Try again in a few minutes.")
+    response = _get(lat, lon)
     if not response.ok:
         raise ProviderError(f"NASA POWER returned HTTP {response.status_code}.")
     try:
