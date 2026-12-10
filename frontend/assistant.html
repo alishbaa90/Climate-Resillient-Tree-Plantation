@@ -34,7 +34,7 @@ button:disabled{opacity:.6;cursor:wait}
 .m.bot{align-self:flex-start;background:var(--bub)}
 .m.site{white-space:normal}
 .tag{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:99px;margin-bottom:8px;background:#2f6f4f}
-.tag.partial{background:#8a6a1f}.tag.unavailable{background:#7a3b2e}
+.tag.partial{background:#8a6a1f}.tag.unavailable{background:#7a3b2e}.tag.reference{background:#3d5a80}
 .src{display:inline-block;font-size:12.5px;background:#3a3026;border-radius:8px;padding:2px 9px;margin:10px 6px 0 0}
 .warn{font-size:13px;color:var(--warn);margin-top:10px;white-space:normal}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -92,8 +92,8 @@ const LOGIN_PAGE = "login.html";
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const TAGS = { answer: "Evidence-backed", partial: "Partial evidence", unavailable: "Evidence unavailable" };
-const EXAMPLES = ["Which trees have high salinity tolerance?", "Is Shisham suitable for Thatta?", "What is the soil EC in Thatta?"];
+const TAGS = { answer: "Evidence-backed", partial: "Partial evidence", unavailable: "Evidence unavailable", reference: "Reference database (FAO EcoCrop)" };
+const EXAMPLES = ["Which trees have high salinity tolerance?", "Is Shisham suitable for Thatta?", "What is the soil EC in Thatta?", "What rainfall does Shisham need?"];
 
 // A point can arrive from the Map Explorer (?q=...&lat=...&lon=...). Then the answer is a rule-based check of the
 // reference species (GET /recommend), not a document search: coordinates do not appear in the documents.

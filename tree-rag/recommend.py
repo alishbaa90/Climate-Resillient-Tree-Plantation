@@ -319,6 +319,12 @@ def recommend(environment_result, traits, irrigated=False, salinity=None, docume
     notes.append(SALINITY_USER_NOTE if salinity else SALINITY_NOTE)
     if zone:
         notes.append(ZONE_NOTE)
+    distance = soil.get("nearest_valid_pixel_m")
+    if distance and distance > 300:
+        notes.append(
+            f"Soil pH comes from the nearest valid soil pixel, about {distance} m from the point (the exact point "
+            "has no data, for example built-up land or water). Soil can change over this distance."
+        )
     if missing:
         notes.append(
             "This check is incomplete because " + ", ".join(missing) + " could not be read for this point. "

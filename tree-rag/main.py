@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 import answer as pipeline
+import species_lookup
 import supabase_client as db
 from api_guards import check_answer
 from env_api import router as env_router
@@ -48,8 +49,9 @@ async def lifespan(app):
 
 app = FastAPI(
     title="Tree Plantation Evidence API",
-    description="Evidence-grounded tree recommendations for Thatta, Sindh. Answers only from the knowledge base.",
-    version="0.3.0",
+    description="Evidence-grounded answers about trees in Sindh. Document answers come only from the knowledge base; "
+                "questions about the growing conditions of a named tree are answered from the FAO EcoCrop reference ranges.",
+    version="0.4.0",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -85,7 +87,7 @@ class WarningOut(BaseModel):
 class AskResponse(BaseModel):
     question: str
     answer: str
-    answer_type: str          # "answer", "partial" or "unavailable"
+    answer_type: str          # "answer", "partial", "unavailable", or "reference" (EcoCrop ranges, no documents)
     reliable: bool            # False if the answer still has a serious warning
     sources: list[SourceOut]
     warnings: list[WarningOut]
@@ -120,6 +122,32 @@ def current_user(authorization):
         log.error("Supabase Auth unreachable: %s", error)
         raise api_error("auth_unreachable", "The login service could not be reached.", 502)
     return {"token": token, **user}
+
+
+def reference_text(question):
+    """The EcoCrop reference answer for a question about the growing conditions of a named tree, or None.
+    Any failure here must never break the normal document search, so it is logged and ignored."""
+    try:
+        return species_lookup.lookup(question)
+    except Exception:
+        log.exception("Reference lookup failed; using the document search")
+        return None
+
+
+def reference_fields(question, text):
+    return dict(
+        question=question,
+        answer=text,
+        answer_type="reference",
+        reliable=True,
+        sources=[],
+        warnings=[],
+        top_score=0.0,
+        used_llm=False,
+        attempts=0,
+        latency_ms=0,
+        config=pipeline.config_hash(),
+    )
 
 
 def run_pipeline(question):
@@ -196,6 +224,10 @@ def ask(request: AskRequest, authorization: Optional[str] = Header(default=None)
     if not PUBLIC_ASK:
         current_user(authorization)
     question = request.question.strip()
+    reference = reference_text(question)
+    if reference is not None:
+        log.info("question | reference answer (EcoCrop) | %s", question[:80])
+        return AskResponse(**reference_fields(question, reference))
     return AskResponse(**response_fields(question, *run_pipeline(question)))
 
 
@@ -215,8 +247,25 @@ def chat(request: ChatRequest, authorization: Optional[str] = Header(default=Non
             log.error("Database error: %s", error)
             raise api_error("database_error", "The chat history could not be reached.", 502)
 
-    result, answer_type, warnings, reliable, attempts, latency_ms = run_pipeline(question)
-    fields = response_fields(question, result, answer_type, warnings, reliable, attempts, latency_ms)
+    reference = reference_text(question)
+    if reference is not None:
+        log.info("question | reference answer (EcoCrop) | %s", question[:80])
+        fields = reference_fields(question, reference)
+        # The saved row has no answer type: the first line of the text already says it is a reference answer.
+        assistant_row = {"content": reference, "answer_type": None, "reliable": None, "sources": [],
+                         "warnings": [], "top_score": None, "config": None}
+    else:
+        result, answer_type, warnings, reliable, attempts, latency_ms = run_pipeline(question)
+        fields = response_fields(question, result, answer_type, warnings, reliable, attempts, latency_ms)
+        assistant_row = {
+            "content": result["answer"],
+            "answer_type": answer_type,
+            "reliable": reliable,
+            "sources": [s.model_dump() for s in fields["sources"]],
+            "warnings": [w.model_dump() for w in fields["warnings"]],
+            "top_score": fields["top_score"],
+            "config": fields["config"],
+        }
 
     saved = True
     try:
@@ -224,17 +273,7 @@ def chat(request: ChatRequest, authorization: Optional[str] = Header(default=Non
             conversation_id = db.create_conversation(token, make_title(question))["id"]
         db.add_messages(token, [
             {"conversation_id": conversation_id, "role": "user", "content": question},
-            {
-                "conversation_id": conversation_id,
-                "role": "assistant",
-                "content": result["answer"],
-                "answer_type": answer_type,
-                "reliable": reliable,
-                "sources": [s.model_dump() for s in fields["sources"]],
-                "warnings": [w.model_dump() for w in fields["warnings"]],
-                "top_score": fields["top_score"],
-                "config": fields["config"],
-            },
+            {"conversation_id": conversation_id, "role": "assistant", **assistant_row},
         ])
     except (db.DatabaseError, requests.RequestException) as error:
         saved = False

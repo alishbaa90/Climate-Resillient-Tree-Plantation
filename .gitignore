@@ -10,3 +10,4 @@ tree-rag/chunk_tables.txt
 tree-rag/chunk_text.txt
 tree-rag/keyword_checks.txt
 *.zip
+tree-rag/data/soil_cache/
