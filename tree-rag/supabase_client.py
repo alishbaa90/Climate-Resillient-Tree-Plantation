@@ -126,3 +126,25 @@ def list_messages(token, conversation_id):
 
 def delete_conversation(token, conversation_id):
     _rest("DELETE", "conversations", token, params={"id": f"eq.{conversation_id}"}, return_rows=False)
+
+
+def count_answers_since(token, since_iso, cap):
+    """How many document answers (answer_type is not NULL) the signed-in user has received since a time.
+    EcoCrop reference answers are saved without an answer type, so they are not counted.
+    Row Level Security makes this count only the caller's own messages. At most `cap` rows are read."""
+    rows = _rest(
+        "GET", "messages", token,
+        params={
+            "select": "seq",
+            "role": "eq.assistant",
+            "answer_type": "not.is.null",
+            "created_at": f"gte.{since_iso}",
+            "limit": str(max(1, cap)),
+        },
+    )
+    return len(rows or [])
+
+
+def add_feedback(token, row):
+    """Store one feedback row. The table fills user_id from the token (default auth.uid())."""
+    _rest("POST", "feedback", token, payload=row, return_rows=False)

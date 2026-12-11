@@ -51,6 +51,9 @@ button:disabled{opacity:.6;cursor:wait}
 form{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
 form input{flex:1;padding:12px 15px;border-radius:12px;border:1px solid #6d5f4c;background:var(--bg);color:var(--ink);font:inherit}
 .hint{color:var(--mute);font-size:13px;padding:0 16px 12px}
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);white-space:normal}
+.fb button{padding:3px 12px;font-size:13px}
+.fb input{flex:1;min-width:180px;padding:6px 10px;border-radius:8px;border:1px solid #6d5f4c;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
 .err{color:var(--bad)}
 @media(max-width:820px){.wrap{grid-template-columns:1fr;padding:12px}.side{max-height:150px}body{height:auto;min-height:100vh}#msgs{max-height:62vh}}
 </style>
@@ -79,7 +82,7 @@ form input{flex:1;padding:12px 15px;border-radius:12px;border:1px solid #6d5f4c;
       <input id="q" maxlength="500" autocomplete="off" placeholder="Ask about a species, soil or plantation practice in Sindh..." aria-label="Your question">
       <button id="send" type="submit">Ask</button>
     </form>
-    <div class="hint">Answers use only the knowledge sources. Check the cited page before you plant.</div>
+    <div class="hint">Answers come from the knowledge sources or, for the growing conditions of a named tree, from the FAO EcoCrop reference. Check the cited page before you plant. If you rate an answer, your question, the answer and your comment are saved to improve the system.<span id="left"></span></div>
   </section>
 </div>
 
@@ -136,6 +139,34 @@ function addMsg(m) {
   return d;
 }
 
+// Thumbs up / down under a live answer. "No" asks for an optional comment. Sent to POST /feedback.
+function addFeedback(bubble, ctx) {
+  const box = document.createElement("div");
+  box.className = "fb";
+  box.innerHTML = `<span>Was this answer useful?</span><button type="button" class="ghost" data-r="up">Yes</button><button type="button" class="ghost" data-r="down">No</button>`;
+  bubble.appendChild(box);
+  const submit = async (rating, comment) => {
+    box.querySelectorAll("button,input").forEach(el => el.disabled = true);
+    try {
+      await api("/feedback", { method: "POST", body: JSON.stringify({ rating, comment: comment || null, ...ctx }) });
+      box.textContent = "Thank you for your feedback.";
+    } catch (e) { box.textContent = "Feedback could not be sent: " + e.message; }
+  };
+  box.querySelector('[data-r="up"]').onclick = () => submit("up", "");
+  box.querySelector('[data-r="down"]').onclick = () => {
+    box.innerHTML = `<input class="fbc" maxlength="1000" placeholder="What was wrong? (optional)" aria-label="What was wrong with this answer"><button type="button" class="fbs">Send</button>`;
+    const input = box.querySelector(".fbc");
+    input.focus();
+    const go = () => submit("down", input.value.trim());
+    box.querySelector(".fbs").onclick = go;
+    input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  };
+}
+
+function setLeft(n) {
+  $("#left").textContent = ` Document questions left today: ${n}.`;
+}
+
 function showEmpty() {
   $("#msgs").innerHTML = `<div class="m bot">Ask a question about trees and soil in Sindh. The documents cover Thatta best. Try one of these:<div class="chips">${EXAMPLES.map(e => `<button type="button" class="ex">${esc(e)}</button>`).join("")}</div></div>`;
   document.querySelectorAll(".ex").forEach(b => b.onclick = () => { $("#q").value = b.textContent; send(); });
@@ -174,7 +205,9 @@ async function send() {
     const r = await api("/chat", { method: "POST", body: JSON.stringify({ question: q, conversation_id: convId }) });
     wait.remove();
     const isNew = !convId; convId = r.conversation_id;
-    addMsg({ role: "assistant", content: r.answer, answer_type: r.answer_type, sources: r.sources, warnings: r.warnings, reliable: r.reliable });
+    const bubble = addMsg({ role: "assistant", content: r.answer, answer_type: r.answer_type, sources: r.sources, warnings: r.warnings, reliable: r.reliable });
+    addFeedback(bubble, { question: q, answer: String(r.answer || "").slice(0, 4000), answer_type: TAGS[r.answer_type] ? r.answer_type : null, conversation_id: r.conversation_id || null });
+    if (r.remaining_today !== null && r.remaining_today !== undefined) setLeft(r.remaining_today);
     if (!r.saved) addMsg({ role: "assistant", content: "This answer could not be saved to your history." });
     if (isNew || !r.saved) loadList();
   } catch (e) { wait.remove(); addMsg({ role: "assistant", content: e.message, answer_type: "unavailable" }); }

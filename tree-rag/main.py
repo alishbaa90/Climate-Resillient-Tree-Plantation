@@ -3,7 +3,8 @@ import os
 import time
 import uuid
 from contextlib import asynccontextmanager
-from typing import Optional
+from datetime import datetime, timedelta, timezone
+from typing import Literal, Optional
 
 import requests
 from dotenv import load_dotenv
@@ -31,6 +32,14 @@ CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if 
 # Set PUBLIC_ASK=0 in .env to require a login for /ask as well (recommended when the API is deployed,
 # because every question uses free-tier tokens).
 PUBLIC_ASK = os.getenv("PUBLIC_ASK", "1") != "0"
+# Document questions (answers that may use the language model) allowed per signed-in user per day.
+# 0 switches the limit off. EcoCrop reference answers and the map quick check are not counted.
+DAILY_LIMIT = max(0, int(os.getenv("DAILY_LIMIT", "30")))
+# Feedback rows allowed per user per hour (keeps the free database from being filled by one person).
+FEEDBACK_PER_HOUR = 30
+PAKISTAN = timezone(timedelta(hours=5))  # Pakistan has no daylight saving time
+
+_feedback_times = {}
 
 state = {}
 
@@ -51,7 +60,7 @@ app = FastAPI(
     title="Tree Plantation Evidence API",
     description="Evidence-grounded answers about trees in Sindh. Document answers come only from the knowledge base; "
                 "questions about the growing conditions of a named tree are answered from the FAO EcoCrop reference ranges.",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -101,6 +110,16 @@ class AskResponse(BaseModel):
 class ChatResponse(AskResponse):
     conversation_id: str
     saved: bool               # False if the answer could not be stored in the chat history
+    remaining_today: Optional[int] = None   # document questions left today; None if unknown or not counted
+
+
+class FeedbackRequest(BaseModel):
+    rating: Literal["up", "down"]
+    comment: Optional[str] = Field(default=None, max_length=1000)
+    question: str = Field(..., min_length=1, max_length=500)
+    answer: Optional[str] = Field(default=None, max_length=4000)
+    answer_type: Optional[Literal["answer", "partial", "unavailable", "reference"]] = None
+    conversation_id: Optional[uuid.UUID] = None
 
 
 def api_error(code, message, status=503):
@@ -122,6 +141,23 @@ def current_user(authorization):
         log.error("Supabase Auth unreachable: %s", error)
         raise api_error("auth_unreachable", "The login service could not be reached.", 502)
     return {"token": token, **user}
+
+
+def day_start_utc():
+    """Start of today in Pakistan time, as a UTC timestamp string for the database."""
+    now = datetime.now(PAKISTAN)
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def answers_used_today(token):
+    """Document answers this user has had today, or None if the count could not be read.
+    A failure here must not block the person, so the caller treats None as 'allow'."""
+    try:
+        return db.count_answers_since(token, day_start_utc(), DAILY_LIMIT)
+    except (db.DatabaseError, requests.RequestException) as error:
+        log.warning("Could not count today's questions (allowing the question): %s", error)
+        return None
 
 
 def reference_text(question):
@@ -247,6 +283,7 @@ def chat(request: ChatRequest, authorization: Optional[str] = Header(default=Non
             log.error("Database error: %s", error)
             raise api_error("database_error", "The chat history could not be reached.", 502)
 
+    used = None  # document answers already used today (only read for document questions)
     reference = reference_text(question)
     if reference is not None:
         log.info("question | reference answer (EcoCrop) | %s", question[:80])
@@ -255,6 +292,15 @@ def chat(request: ChatRequest, authorization: Optional[str] = Header(default=Non
         assistant_row = {"content": reference, "answer_type": None, "reliable": None, "sources": [],
                          "warnings": [], "top_score": None, "config": None}
     else:
+        used = answers_used_today(token) if DAILY_LIMIT else None
+        if used is not None and used >= DAILY_LIMIT:
+            raise api_error(
+                "daily_limit",
+                f"You have used your {DAILY_LIMIT} document questions for today. The limit resets at midnight "
+                "Pakistan time. Questions about the growing conditions of a named tree (EcoCrop) and the Map "
+                "Explorer quick check are not counted, so you can still use them.",
+                429,
+            )
         result, answer_type, warnings, reliable, attempts, latency_ms = run_pipeline(question)
         fields = response_fields(question, result, answer_type, warnings, reliable, attempts, latency_ms)
         assistant_row = {
@@ -268,6 +314,9 @@ def chat(request: ChatRequest, authorization: Optional[str] = Header(default=Non
         }
 
     saved = True
+    remaining = None
+    if reference is None and DAILY_LIMIT and used is not None:
+        remaining = max(0, DAILY_LIMIT - used - 1)
     try:
         if not conversation_id:
             conversation_id = db.create_conversation(token, make_title(question))["id"]
@@ -279,7 +328,40 @@ def chat(request: ChatRequest, authorization: Optional[str] = Header(default=Non
         saved = False
         log.error("Could not save the chat: %s", error)
 
-    return ChatResponse(**fields, conversation_id=conversation_id or "", saved=saved)
+    return ChatResponse(**fields, conversation_id=conversation_id or "", saved=saved, remaining_today=remaining)
+
+
+@app.post("/feedback")
+def feedback(request: FeedbackRequest, authorization: Optional[str] = Header(default=None)):
+    user = current_user(authorization)
+
+    now = time.time()
+    recent = [t for t in _feedback_times.get(user["id"], []) if now - t < 3600]
+    if len(recent) >= FEEDBACK_PER_HOUR:
+        raise api_error("feedback_limit", "Too much feedback in the last hour. Please try again later.", 429)
+    recent.append(now)
+    if len(_feedback_times) > 500:
+        _feedback_times.clear()
+    _feedback_times[user["id"]] = recent
+
+    comment = (request.comment or "").strip() or None
+    row = {
+        "rating": request.rating,
+        "comment": comment,
+        "question": request.question.strip(),
+        "answer": request.answer,
+        "answer_type": request.answer_type,
+        "conversation_id": str(request.conversation_id) if request.conversation_id else None,
+        # The configuration hash only describes the document pipeline, not the EcoCrop reference answers.
+        "config": pipeline.config_hash() if request.answer_type and request.answer_type != "reference" else None,
+    }
+    try:
+        db.add_feedback(user["token"], row)
+    except (db.DatabaseError, requests.RequestException) as error:
+        log.error("Could not save feedback: %s", error)
+        raise api_error("database_error", "Your feedback could not be saved.", 502)
+    log.info("feedback | %s | %s", request.rating, request.question[:60])
+    return {"saved": True}
 
 
 @app.get("/conversations")
@@ -328,4 +410,5 @@ def health():
         "config": pipeline.config_hash(),
         "login_configured": db.configured(),
         "public_ask": PUBLIC_ASK,
+        "daily_limit": DAILY_LIMIT,
     }
