@@ -11,7 +11,7 @@ load_dotenv()
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
-COLLECTION = "tree_evidence"
+COLLECTION = "tree_evidence_v2"
 DATA_DIR = "data"
 GUIDELINE = "silvo_ecological_zones_2023.pdf"
 GUIDELINE_REGION = "pakistan"

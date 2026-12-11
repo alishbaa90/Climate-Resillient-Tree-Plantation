@@ -65,9 +65,37 @@ SOURCE_NOTES = {
     "thatta_halophytes_kaleri_2017.pdf":
         "field survey of halophyte plants and soil samples in District Thatta "
         "(measurements, not a planting recommendation)",
+    "perveen_hussain_gorakh_hill_2007.pdf":
+        "plant survey of Gorakh Hill in the Khirthar range, Dadu district: which plants occur there and "
+        "how abundant they are (a survey, not a planting recommendation)",
+    "hussain_perveen_tiko_baran_2009.pdf":
+        "plant survey of Tiko Baran in the Khirthar range, Dadu district: which plants occur there and "
+        "how abundant they are (a survey, not a planting recommendation)",
+    "sirohi_tharparkar_vegetation_2026.pdf":
+        "vegetation survey of Tharparkar district in 2020 and 2021: plant species, communities and "
+        "abundance (a survey, not a planting recommendation)",
+    "ali_riverine_sukkur_2023.pdf":
+        "forest inventory of the riverine forests of Sukkur district: tree species, stocking and "
+        "condition (measurements, not a planting recommendation)",
+    "iucn_riverine_ecosystem_services_2020.pdf":
+        "IUCN report on the ecosystem services of the Kot Dhingano-Lakhat and Sukkur riverine forests "
+        "(a report on existing forests, not a planting recommendation)",
+    "iucn_kot_dhingano_lakhat_plan_2021_draft.pdf":
+        "DRAFT management plan for the Kot Dhingano-Lakhat riverine forest landscape, 2021-2030 "
+        "(a draft document, not a planting recommendation)",
+    "auditor_general_mangroves_2018.pdf":
+        "audit report of the Auditor-General of Pakistan (audit year 2017-18) on mangrove projects of "
+        "the Government of Sindh (audit findings about management, not planting guidance)",
+    "mahmood_salt_tolerant_trees_2016.pdf":
+        "biomass measurements of salt tolerant plantations at five sites in Pakistan, of which only "
+        "one (Badin) is in Sindh (a study, not a planting recommendation)",
+    "sharif_khan_thorn_salinity_2009.pdf":
+        "pot experiment on four thorn forest species under salinity and fertiliser treatments, "
+        "carried out in Lahore (a study, not a planting recommendation and not Sindh field data)",
 }
 
-SYSTEM_PROMPT = """You are a tree plantation assistant for Thatta, Sindh, Pakistan.
+SYSTEM_PROMPT = """You are a tree plantation assistant for Sindh, Pakistan. The knowledge base covers District Thatta in most
+detail and other parts of Sindh (Thar, Kirthar, the Indus riverine forests, the Indus delta) in less detail.
 
 Rules:
 1. Answer ONLY from the numbered evidence passages. Do not use outside knowledge, and never invent
@@ -95,7 +123,8 @@ Rules:
    that was asked about, use type b) instead.
 4. Scope: each passage header states how far its evidence reaches. If you rely on a Pakistan-wide or
    Sindh-wide passage, say so. Do not claim something is suitable for Thatta unless a passage says
-   so for Thatta. Never assume that Thatta belongs to a zone unless a passage says so.
+   so for the place named in the question (a district, town or area). Never assume that a place belongs
+   to a zone unless a passage says so.
 5. Report only what the passages state. Add no conclusions or recommendations of your own: do not
    write "therefore", "this suggests", "this indicates" or "not well suited". Never claim that a
    list is the only one, or complete ("the only", "no other", "all of"): you see only a few search
@@ -139,7 +168,12 @@ Rules:
 16. If a passage gives different rankings for different conditions (for example one ranking for
    salinity and another for drought), report each ranking separately and name its condition. Never
    merge them into one ranking. Say that a species tolerates a condition only if the passage says so
-   for that species."""
+   for that species.
+17. Vegetation surveys, forest inventories, audit reports and management plans describe what was found
+   or reported at a named place. A species that is found, common or dominant there is not "suitable"
+   or "recommended" for planting because of that. Report it as a finding of that document, name the
+   place and the year if the passage gives them, and say "the draft plan states" when the document is
+   marked DRAFT. Never use a finding from one place as evidence for another place."""
 
 # Characters that the model sometimes writes instead of a normal space or hyphen.
 UNICODE_REPLACEMENTS = {
@@ -192,6 +226,10 @@ def list_active_models():
 def scope_label(item):
     if item["doc_type"] == "guideline" and item["region"] == "sindh":
         return "Sindh province section of the national guideline (this passage does not say which district belongs to which zone)"
+    if item["region"] == "pakistan" and item["doc_type"] != "guideline":
+        return "study with sites in several parts of Pakistan (not specific to Sindh or Thatta)"
+    if item["region"] == "sindh" and item["doc_type"] in ("report", "plan"):
+        return "report or plan about a place in Sindh (not necessarily Thatta)"
     return SCOPE_LABELS.get(item["region"], item["region"])
 
 

@@ -16,7 +16,8 @@ JINA_API_KEY = os.getenv("JINA_API_KEY")
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
-COLLECTION = "tree_evidence"
+# Version 2 of the knowledge base (Sindh-wide documents). The old collection "tree_evidence" is left untouched.
+COLLECTION = "tree_evidence_v2"
 VECTOR_SIZE = 1024
 DATA_DIR = "data"
 MAX_CHARS = 1000          # limit for normal text chunks
@@ -34,6 +35,11 @@ FOOTNOTE_START = re.compile(r"^\s*[*\u2020\u2021]\s*\S")
 RESET_COLLECTION = True
 
 # Metadata for each file. When you add a new PDF, add an entry here too.
+# Optional keys:
+#   "include_pages":     list of (first_pdf_page, last_pdf_page). Only these pages are ingested (for a long report
+#                        where only some chapters are about trees).
+#   "skip_table_pages":  PDF pages whose tables are NOT ingested (the page text is kept). Used for tables that the
+#                        PDF reader turns into scrambled numbers, a table of contents or an abbreviations list.
 # "page_sections" lets one file contain parts that belong to different regions:
 # (first_pdf_page, last_pdf_page, region, section label).
 # Guideline: PDF page = printed page + 10 (printed 35 -> PDF 45). Ranges come from its contents page.
@@ -70,6 +76,71 @@ DOCS = {
         "region": "punjab",
         "doc_type": "species_list",
         "skip_refs": False,
+    },
+    # ---- Sindh-wide documents (knowledge base v2) ----
+    "perveen_hussain_gorakh_hill_2007.pdf": {
+        "title": "Plant Biodiversity and Phytosociological Attributes of Gorakh Hill, Khirthar Range, Dadu District, Sindh (Perveen and Hussain, 2007)",
+        "region": "sindh",
+        "doc_type": "research",
+        "skip_refs": True,
+        "skip_table_pages": [6],   # Tables 2-4: scrambled numeric columns
+    },
+    "hussain_perveen_tiko_baran_2009.pdf": {
+        "title": "Plant Biodiversity and Phytosociological Attributes of Tiko Baran, Khirthar Range, Dadu District, Sindh (Hussain and Perveen, 2009)",
+        "region": "sindh",
+        "doc_type": "research",
+        "skip_refs": True,
+        "skip_table_pages": [5],   # Tables 2-4: scrambled numeric columns
+    },
+    "sirohi_tharparkar_vegetation_2026.pdf": {
+        "title": "Vegetation Pattern and Plant Community Analysis of Thar Desert, Tharparkar District, Sindh (Sirohi et al., 2026)",
+        "region": "sindh",
+        "doc_type": "research",
+        "skip_refs": True,
+        "skip_table_pages": [8],   # Table 2: herbs and grasses, scrambled
+    },
+    "ali_riverine_sukkur_2023.pdf": {
+        "title": "Current Status and Stand Structure of Riverine Forests of Sukkur, Sindh (Ali et al., 2023)",
+        "region": "sindh",
+        "doc_type": "research",
+        "skip_refs": True,
+    },
+    "iucn_riverine_ecosystem_services_2020.pdf": {
+        "title": "Inventory of Ecosystem Services: Kot Dhingano-Lakhat Riverine Forests and Sukkur Riverine Forest Landscapes, Sindh (IUCN, 2020)",
+        "region": "sindh",
+        "doc_type": "report",
+        "skip_refs": False,   # "References" also appears in the contents list, so the reference list is cut by page instead
+        "include_pages": [(1, 29)],
+        "skip_table_pages": [12, 13, 15, 18, 19],   # generic ecosystem-service category tables
+    },
+    "iucn_kot_dhingano_lakhat_plan_2021_draft.pdf": {
+        "title": "DRAFT Sustainable Forest Management Plan, Kot Dhingano-Lakhat Riverine Forest Landscape, Sindh, 2021-2030 (IUCN, 2021)",
+        "region": "sindh",
+        "doc_type": "plan",
+        "skip_refs": False,
+        # Only the pages about trees and forest management: summary, main species, landscape and vegetation,
+        # forest inventory, felling and restoration, and Appendix C (list of trees, shrubs and grasses).
+        "include_pages": [(7, 9), (12, 13), (16, 18), (21, 24), (31, 33), (40, 41), (57, 61), (65, 65), (89, 89)],
+    },
+    "auditor_general_mangroves_2018.pdf": {
+        "title": "Environmental Audit Report on Mangroves Devastation and their critical role on Environment, Government of Sindh, Audit Year 2017-18 (Auditor-General of Pakistan)",
+        "region": "sindh",
+        "doc_type": "report",
+        "skip_refs": False,
+        "skip_table_pages": [3, 7],   # table of contents and abbreviations list
+    },
+    "mahmood_salt_tolerant_trees_2016.pdf": {
+        "title": "Biomass Production of Some Salt Tolerant Tree Species Grown in Different Ecological Zones of Pakistan (Mahmood et al., 2016)",
+        "region": "pakistan",
+        "doc_type": "research",
+        "skip_refs": True,
+        "skip_table_pages": [5, 6],   # Tables 4-5: scrambled columns
+    },
+    "sharif_khan_thorn_salinity_2009.pdf": {
+        "title": "Alleviation of Salinity Tolerance by Fertilization in Four Thorn Forest Species (Sharif and Khan, 2009; pot experiment in Lahore)",
+        "region": "pakistan",
+        "doc_type": "research",
+        "skip_refs": True,
     },
 }
 DEFAULT_META = {"title": "Unknown document", "region": "unknown", "doc_type": "other", "skip_refs": False}
@@ -198,6 +269,22 @@ def table_to_lines(rows):
         parts.extend(f"{header}: {value if value else '(blank)'}" for header, value in zip(headers, row))
         lines.append("; ".join(parts))
     return lines
+
+
+def filter_pages(meta, pages):
+    """Apply the optional "include_pages" and "skip_table_pages" settings of a file."""
+    include = meta.get("include_pages")
+    skip_tables = set(meta.get("skip_table_pages", []))
+    kept = []
+    for page in pages:
+        number = page["page"]
+        if include and not any(first <= number <= last for first, last in include):
+            continue
+        if number in skip_tables:
+            page = {**page, "tables": []}
+        if page["text"] or page["tables"]:
+            kept.append(page)
+    return kept
 
 
 def extract_pages(pdf_path, skip_refs):
@@ -377,7 +464,7 @@ def ingest_pdf(pdf_path):
     records = []
     table_count = 0
     footnote_count = 0
-    for page in extract_pages(pdf_path, meta["skip_refs"]):
+    for page in filter_pages(meta, extract_pages(pdf_path, meta["skip_refs"])):
         page_number = page["page"]
         region, title = region_and_title_for_page(meta, page_number)
         chunk_index = 0

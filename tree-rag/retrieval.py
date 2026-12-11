@@ -13,7 +13,7 @@ JINA_API_KEY = os.getenv("JINA_API_KEY")
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
-COLLECTION = "tree_evidence"
+COLLECTION = "tree_evidence_v2"  # must be the same collection that ingest.py fills
 EMBED_MODEL = "jina-embeddings-v3"
 RERANK_MODEL = "jina-reranker-v2-base-multilingual"
 
@@ -34,7 +34,12 @@ SPECIES_ALIASES = [
     (["jand", "kandi", "kahur"], ["Prosopis cineraria"]),
     (["ber", "bair"], ["Ziziphus mauritiana"]),
     (["peelu", "pilu", "jar"], ["Salvadora oleoides", "Salvadora persica"]),
-    (["farash", "ghaz"], ["Tamarix aphylla"]),
+    (["farash", "ghaz", "lawa"], ["Tamarix aphylla"]),
+    (["lai"], ["Tamarix dioica", "Tamarix dioca"]),
+    (["bahan", "bahn"], ["Populus euphratica"]),
+    (["mesquite"], ["Prosopis juliflora"]),
+    (["desert teak", "rohiro"], ["Tecomella undulata"]),
+    (["guggul"], ["Commiphora wightii", "Commiphora wighlii"]),
     (["jaman", "jamun"], ["Syzygium cumini"]),
     (["arjun"], ["Terminalia arjuna"]),
     (["kumbhat", "kumbhut"], ["Senegalia senegal", "Acacia senegal"]),

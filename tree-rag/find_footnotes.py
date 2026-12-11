@@ -11,7 +11,7 @@ offset = None
 count = 0
 while True:
     batch, offset = client.scroll(
-        collection_name="tree_evidence",
+        collection_name="tree_evidence_v2",
         limit=256,
         offset=offset,
         with_payload=True,
