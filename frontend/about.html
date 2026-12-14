@@ -48,7 +48,7 @@ section li{margin:6px 0}
 
 <main>
   <h1>About</h1>
-  <p class="lead">An evidence-grounded assistant for tree planting in Thatta, Sindh. It answers only from a small set of documents, shows the page behind every claim, and says so when the documents do not answer the question. A separate quick check compares a point on the map with reference tree requirements.</p>
+  <p class="lead">An evidence-grounded assistant for trees in Sindh, Pakistan. It answers only from a set of documents, shows the page behind every claim, and says so when the documents do not answer the question. The documents cover District Thatta in most detail, and Thar, the Kirthar range, the Indus riverine forests and the Indus delta in less detail. A separate quick check compares a point on the map with reference tree requirements.</p>
 
   <section>
     <h2>How an answer is made</h2>
@@ -58,6 +58,7 @@ section li{margin:6px 0}
       <li><b>Answer from passages.</b> A language model writes the answer using only the retrieved passages, with a citation for every claim.</li>
       <li><b>Automatic checks.</b> The answer is checked for missing citations, mixed answer types and misspelled scientific names. Table footnotes and the kind of each source (survey or pot experiment) are added by the program, not by the model.</li>
     </ol>
+    <p class="note">Questions that only ask for a tree's temperature, rainfall or soil pH range are answered directly from the FAO EcoCrop reference database by a program, without the language model, and are marked as reference answers.</p>
     <p class="note">The embedding, re-ranking and language models are pre-trained models that this project connects. No model was trained here.</p>
   </section>
 
@@ -77,10 +78,18 @@ section li{margin:6px 0}
     <h2>The pages of this app</h2>
     <div class="grid">
       <div class="mini"><b>AI Assistant</b>Questions and answers with source chips. Each answer is labelled Evidence-backed, Partial evidence or Evidence unavailable. It also shows the quick tree check for a point from the map.</div>
-      <div class="mini"><b>Map Explorer</b>Click a point inside the district boundary to see estimated climate and topsoil. Its button opens the assistant with the quick tree check for that point.</div>
+      <div class="mini"><b>Map Explorer</b>Click a point inside Sindh to see estimated climate and topsoil. Its button opens the assistant with the quick tree check for that point.</div>
       <div class="mini"><b>Tree Species</b>Profiles copied straight from the document tables with their page numbers. No language model is involved, and missing facts are shown as missing.</div>
-      <div class="mini"><b>Knowledge Sources</b>The three documents behind the answers, the reference database behind the quick check, and what they do and do not say.</div>
+      <div class="mini"><b>Knowledge Sources</b>The documents behind the answers, the reference database behind the quick check, and what they do and do not say.</div>
     </div>
+  </section>
+
+  <section>
+    <h2>Feedback and daily limit</h2>
+    <ul>
+      <li>Under each answer you can say whether it was helpful. If you do, your rating, optional comment, the question and the answer are saved so they can be reviewed. Nothing is saved if you do not rate.</li>
+      <li>Each account can ask a limited number of document questions per day (shown on the assistant page). The count restarts at midnight Pakistan time. Reference answers and the map quick check are not counted.</li>
+    </ul>
   </section>
 
   <section>
@@ -88,13 +97,19 @@ section li{margin:6px 0}
     <ul>
       <li>Check the cited page before you plant. This is not professional forestry or soil advice.</li>
       <li>A list in an answer can be incomplete when it is drawn from a long table. Open the cited page to see the full table.</li>
+      <li>The assistant can answer "Evidence unavailable" or "Partial evidence" even when a passage in the documents holds the answer, for example when the passage was not retrieved or the plant name is abbreviated in a table. It was not seen to invent facts in the tests below, but its misses were in the cautious direction, so a missing answer does not prove the documents are silent.</li>
+      <li>Coverage of Sindh is uneven. Most of the documents describe one place (Thatta, Tharparkar, Gorakh Hill, Tiko Baran, Sukkur, the Indus delta) and a finding from one place is not applied to another. Many Sindh districts are not covered by any document, and Sindh Forest Department working plans and policy documents are not included.</li>
+      <li>Several documents are surveys, an audit or a draft plan. They report what was found or planned, not which trees to plant. The Kot Dhingano and Lakhat plan is a draft, and answers say "the draft plan states".</li>
+      <li>Some numeric tables did not extract cleanly from the PDFs and are left out of the index.</li>
       <li>Map values are gridded estimates, not field measurements. Climate comes from a coarse grid (about 50 km) and soil from a 250 m map. Where the exact soil pixel has no data, the nearest valid pixel within about 300 m is used and the distance is shown.</li>
       <li>Soil salinity (EC) is not available from the map data. In the quick tree check you can say how salty the soil is, but that is your own input, not a measurement. Ask the assistant about salinity to get an answer from the documents.</li>
       <li>The tree ranges in the quick check are global reference ranges, not measured in Thatta. Rainfall ranges describe growth on rain alone, and how the temperature range is defined is not confirmed, so the temperature check is approximate. Trees that fit equally well can be listed in any order within the same group.</li>
       <li>The quick tree check is a screening from reference data. It has not been reviewed by a forestry or agriculture expert, and it is not a planting recommendation.</li>
       <li>The national guideline is not specific to Thatta, and it does not say which zone Thatta belongs to. Annex 3 salinity levels (Low, Medium, High) have no numeric definition, and a Low level does not mean a species is unsuitable.</li>
-      <li>The district boundary is the Thatta polygon from geoBoundaries (ADM2). District boundaries have changed over time, so check that it matches the area you need.</li>
-      <li>Retrieval and answers were tuned on a 45-question development set whose questions were written while looking at the system's output. On a separate 20-question held-out set, 16 passed the pre-written checks. The misses were two incomplete list answers, one question refused although the documents partly answer it, and one case where the checker, not the assistant, was wrong. Twenty questions are too few for a precise accuracy figure. The quick tree check was not part of this evaluation.</li>
+      <li>The map boundary comes from geoBoundaries. Administrative boundaries have changed over time, so check that it matches the area you need.</li>
+      <li><b>Evaluation, Thatta documents.</b> Retrieval and answers were tuned on a 45-question development set whose questions were written while looking at the system's output. On that set 44 passed, and all 9 questions the documents cannot answer were refused. On a separate 20-question held-out set, 16 passed the pre-written checks. These numbers were measured before the other Sindh documents were added and have not been repeated since. Twenty questions are too few for a precise accuracy figure.</li>
+      <li><b>Evaluation, Sindh documents.</b> A second set of 39 questions covers the nine added documents (31 answerable, 2 partial, 6 unanswerable). On its first run 31 passed. Three of the failures came from checks written too strictly and one question was ambiguous. These were corrected after the results were seen, and the corrected set gave 36 of 39. All 6 unanswerable questions were refused. The remaining three misses are one incomplete list, one answer refused although a passage holds it, and one answer refused because the relevant table was not retrieved. No separate held-out set has been run for the new documents.</li>
+      <li>The quick tree check and the reference lookups were not part of these evaluations.</li>
     </ul>
   </section>
 
